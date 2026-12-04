@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>torra. — café de bairro, torra própria</title>
+<meta name="description" content="torra. é um café de bairro com torra própria. Torramos toda terça e servimos até acabar.">
+<meta name="theme-color" content="#F3E9D8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="media/cup.webp" media="(min-width: 761px)">
+<link rel="preload" as="image" href="media/cup-m.webp" media="(max-width: 760px)">
+<link rel="stylesheet" href="scroll-video.css">
+<style>
+  :root {
+    --creme: #F3E9D8; --espresso: #24150E; --tomate: #E2492F; --leite: #FBF6EE; --grao: #6B3F24;
+    --f: "Bricolage Grotesque", system-ui, sans-serif;
+    --pad: clamp(18px, 3.4vw, 56px);
+    --ink: var(--espresso);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { -webkit-text-size-adjust: 100%; background: var(--creme); }
+  body { background: var(--creme); color: var(--espresso); font: 400 17px/1.5 var(--f); font-variation-settings: "wdth" 100; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  :focus-visible { outline: 3px solid var(--tomate); outline-offset: 3px; }
+  .skip { position: absolute; left: var(--pad); top: -60px; z-index: 60; background: var(--espresso); color: var(--creme); padding: 10px 16px; border-radius: 99px; text-decoration: none; }
+  .skip:focus { top: 12px; }
+  .wide { font-variation-settings: "wdth" 75; font-weight: 800; letter-spacing: -.02em; text-transform: uppercase; line-height: .84; }
+
+  /* NAV */
+  .nav { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; justify-content: space-between; padding: 20px var(--pad); color: var(--ink); }
+  .logo { font: 800 26px/1 var(--f); letter-spacing: -.04em; text-decoration: none; }
+  .logo b { color: var(--tomate); }
+  .nav ul { display: flex; gap: clamp(16px, 2.6vw, 40px); list-style: none; padding: 0; font-weight: 500; font-size: 15px; }
+  .nav ul a { text-decoration: none; }
+  .nav ul a:hover { text-decoration: underline; text-underline-offset: 5px; }
+  .pill { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 99px; background: var(--tomate); color: var(--leite); font: 700 15px var(--f); text-decoration: none; border: 0; cursor: pointer; transition: transform .2s; }
+  .pill:hover { transform: translateY(-2px); }
+  .pill:active { transform: scale(.97); }
+  @media (max-width: 760px) { .nav ul { display: none; } .pill { padding: 10px 16px; font-size: 14px; } }
+
+  /* STAGE — one pinned scene; every layer is driven by the engine's smoothed progress */
+  .stage .sv-sticky { height: 100vh; height: 100lvh; background: var(--bg, var(--creme)); }
+  .layer { position: absolute; inset: 0; pointer-events: none; }
+  .word { position: absolute; left: 2.2vw; top: 15vh; font-size: 30.5vw; color: var(--espresso); will-change: transform, opacity; white-space: nowrap; }
+  .orbit-word { position: absolute; left: 0; right: 0; top: 13vh; text-align: center; color: var(--creme); font-size: 12.4vw; opacity: 0; will-change: opacity, transform; }
+  .orbit-word span { display: block; }
+  .orbit-word span + span { margin-top: 41vh; }
+
+  .cup { position: absolute; left: 0; top: 0; width: var(--cup); height: var(--cup); --cup: min(54vw, 90vh);
+         filter: drop-shadow(1.4vw 2vw 1.8vw rgba(36,21,14,.34)); will-change: transform; z-index: 3; }
+  .cup .sv-frame { position: absolute; inset: 0; will-change: transform; }
+  .cup .sv-media { z-index: 0; object-fit: contain; }
+  .cup-static { display: none; }
+
+  .bean { position: absolute; left: 0; top: 0; width: var(--w); will-change: transform; z-index: 2; }
+  .bean img { width: 100%; height: auto; filter: drop-shadow(.6vw 1vw .9vw rgba(36,21,14,.3)); }
+  .bean.front { z-index: 4; }
+  .bean.d0 img { filter: blur(3px) drop-shadow(.3vw .5vw .5vw rgba(36,21,14,.18)); opacity: .9; }
+  .bean.d1 img { filter: blur(.6px) drop-shadow(.5vw .8vw .8vw rgba(36,21,14,.26)); }
+  .bean.back img { filter: blur(2.4px) brightness(.72) drop-shadow(.3vw .5vw .6vw rgba(0,0,0,.35)); }
+
+  .copy { position: absolute; z-index: 5; will-change: opacity, transform; }
+  .hero-copy { left: var(--pad); bottom: 9vh; max-width: 30ch; }
+  .hero-copy p { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.4; }
+  .hero-copy .row { display: flex; gap: 14px; align-items: center; margin-top: 22px; flex-wrap: wrap; }
+  .ghost-link { font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+  .tag { position: absolute; z-index: 5; left: 10%; top: 70%; white-space: nowrap; background: var(--tomate); color: var(--leite); padding: 10px 18px 12px; border-radius: 99px; font: 700 clamp(14px, 1.2vw, 19px)/1 var(--f); rotate: -9deg; will-change: transform, opacity; }
+  .orbit-copy { right: var(--pad); top: 15vh; max-width: 26ch; color: var(--creme); opacity: 0; }
+  .orbit-copy p { font-size: clamp(16px, 1.25vw, 20px); line-height: 1.45; }
+  .orbit-copy b { color: #F8B39F; font-weight: 700; }
+
+  .menu { right: var(--pad); top: 50%; translate: 0 -50%; width: min(46vw, 640px); opacity: 0; }
+  .menu h2 { font-size: clamp(52px, 6.6vw, 112px); margin-bottom: 3vh; }
+  .menu ul { list-style: none; padding: 0; border-top: 2px solid var(--espresso); }
+  .menu li { display: flex; align-items: baseline; gap: 12px; padding: 1.5vh 0; border-bottom: 1px solid rgba(36,21,14,.25); font-size: clamp(19px, 1.7vw, 27px); font-weight: 600; }
+  .menu li small { display: block; font-size: .58em; font-weight: 400; color: var(--grao); }
+  .menu li .price { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .menu .row { display: flex; gap: 16px; align-items: center; margin-top: 3vh; flex-wrap: wrap; }
+  .menu .note { font-size: 14px; color: var(--grao); }
+  .demo-out { font-size: 14px; color: var(--grao); min-height: 1.4em; margin-top: 10px; }
+  .mark { position: absolute; left: 0; width: 1px; height: 1px; }
+
+  @media (max-width: 760px) {
+    .cup { --cup: min(64vw, 36vh); }
+    .word { font-size: 41vw; top: 13vh; left: 3vw; }
+    .word span { display: block; }
+    .word span + span { margin-left: 18vw; }
+    .orbit-word { font-size: 15vw; top: 12vh; }
+    .orbit-word span + span { margin-top: 44vh; }
+    .hero-copy { bottom: calc(100lvh - 100svh + 6vh); right: var(--pad); }
+    .orbit-copy { left: var(--pad); right: var(--pad); top: auto; bottom: calc(100lvh - 100svh + 5vh); max-width: none; }
+    .menu { left: var(--pad); right: var(--pad); width: auto; top: auto; bottom: calc(100lvh - 100svh + 4vh); translate: none; }
+    .menu h2 { font-size: 44px; margin-bottom: 10px; }
+    .menu li { font-size: 17px; padding: 8px 0; }
+    .menu .row { margin-top: 12px; }
+    .bean.hide-m { display: none; }
+    .bean { width: calc(var(--w) * 1.9); }
+  }
+
+  /* AFTER THE STAGE */
+  .band { background: var(--tomate); color: var(--leite); overflow: hidden; padding: 18px 0; }
+  .band div { display: flex; gap: 40px; width: max-content; font-size: clamp(28px, 3.4vw, 54px); animation: band 26s linear infinite; }
+  @keyframes band { to { transform: translateX(-50%); } }
+  .visit { padding: clamp(80px, 10vw, 150px) var(--pad); display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: end; }
+  .visit h2 { font-size: clamp(54px, 8vw, 140px); }
+  .visit dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 28px; font-size: clamp(17px, 1.3vw, 20px); }
+  .visit dt { font-weight: 700; }
+  footer { background: var(--espresso); color: var(--creme); padding: 48px var(--pad) 32px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: 13px; }
+  footer .logo { color: var(--creme); }
+  footer p { max-width: 70ch; color: rgba(243,233,216,.7); }
+  footer a { color: var(--creme); }
+  @media (max-width: 760px) { .visit { grid-template-columns: 1fr; } }
+
+  /* REDUCED MOTION — the same scene as still compositions */
+  .stage.sv-static { height: auto; }
+  .stage.sv-static .sv-sticky { position: static; height: auto; overflow: visible; background: var(--creme); padding: 110px var(--pad) 40px; display: grid; gap: 64px; }
+  .stage.sv-static .layer, .stage.sv-static .bean, .stage.sv-static .tag, .stage.sv-static .cup, .stage.sv-static .mark { display: none; }
+  .stage.sv-static .cup-static { display: block; width: min(70vw, 420px); height: auto; margin: 0 auto; filter: drop-shadow(12px 18px 16px rgba(36,21,14,.3)); }
+  .stage.sv-static .copy { position: static; opacity: 1 !important; transform: none !important; translate: none; width: auto; max-width: 60ch; color: var(--espresso); visibility: visible !important; }
+  .stage.sv-static .orbit-copy b { color: var(--tomate); }
+  .stage.sv-static .static-title { display: block; }
+  .static-title { display: none; font-size: clamp(64px, 16vw, 220px); }
+  @media (prefers-reduced-motion: reduce) { .band div { animation: none; } .pill { transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#cardapio">Pular para o cardápio</a>
+
+<header class="nav">
+  <a class="logo" href="#topo" aria-label="torra., voltar ao topo">torra<b>.</b></a>
+  <nav aria-label="Principal">
+    <ul>
+      <li><a href="#cardapio">Cardápio</a></li>
+      <li><a href="#grao">O grão</a></li>
+      <li><a href="#visite">Visite</a></li>
+    </ul>
+  </nav>
+  <a class="pill" href="#cardapio">Peça agora</a>
+</header>
+
+<main id="topo">
+<section class="sv stage" aria-label="Uma xícara girando entre grãos de café"
+  data-src="media/cup.mp4" data-poster="media/cup.webp"
+  data-src-mobile="media/cup-m.mp4" data-poster-mobile="media/cup-m.webp"
+  data-alpha="stacked" data-length="640" data-smooth="0.2" data-reduced="static">
+  <span class="mark" id="grao" style="top: calc((var(--sv-length, 640vh) - 100vh) * 0.48)"></span>
+  <span class="mark" id="cardapio" style="top: calc((var(--sv-length, 640vh) - 100vh) * 0.9)"></span>
+  <div class="sv-sticky">
+    <h1 class="static-title wide">torra.</h1>
+    <div class="layer" aria-hidden="true">
+      <div class="word wide" id="word"><span>tor</span><span>ra</span></div>
+      <div class="orbit-word wide" id="oword"><span>tudo gira</span><span>em torno do grão.</span></div>
+    </div>
+
+    <div class="cup" id="cup"><div class="sv-frame" id="spin"></div><span class="tag" id="tag" aria-hidden="true">torrado na terça</span></div>
+    <img class="cup-static" src="media/cup.webp" alt="Xícara de café sem alça, vista de cima" width="900" height="900">
+
+    <!-- real photographed beans, three depths -->
+    <div class="bean d2" data-b="0" style="--w:15vw"><img src="media/bean-big.webp" alt="" width="560" height="560"></div>
+    <div class="bean d2" data-b="1" style="--w:12vw"><img src="media/bean-crease.webp" alt="" width="420" height="420"></div>
+    <div class="bean d1" data-b="2" style="--w:8vw"><img src="media/bean-crease.webp" alt="" width="420" height="420"></div>
+    <div class="bean d1 hide-m" data-b="3" style="--w:6.5vw"><img src="media/bean-big.webp" alt="" width="560" height="560"></div>
+    <div class="bean d1" data-b="4" style="--w:5vw"><img src="media/bean-side.webp" alt="" width="300" height="300"></div>
+    <div class="bean d0" data-b="5" style="--w:3.2vw"><img src="media/bean-far.webp" alt="" width="160" height="160"></div>
+    <div class="bean d0 hide-m" data-b="6" style="--w:3.6vw"><img src="media/bean-side.webp" alt="" width="300" height="300"></div>
+    <div class="bean d0" data-b="7" style="--w:2.6vw"><img src="media/bean-far.webp" alt="" width="160" height="160"></div>
+
+
+    <div class="copy hero-copy" id="c-hero">
+      <p>Café de bairro com torra própria. Torramos toda terça e servimos até acabar.</p>
+      <div class="row"><a class="pill" href="#cardapio">Ver cardápio</a><a class="ghost-link" href="#visite">Como chegar</a></div>
+    </div>
+    <div class="copy orbit-copy" id="c-orbit">
+      <h2 class="static-title wide" style="font-size:clamp(48px,10vw,140px)">Tudo gira em torno do grão.</h2>
+      <p>Grão especial de origem única, <b>torra média</b> e moagem na hora do pedido. É só isso. E é tudo.</p>
+    </div>
+    <div class="copy menu" id="c-menu">
+      <h2 class="wide">Cardápio</h2>
+      <ul>
+        <li><span>Espresso<small>curto, encorpado</small></span><span class="price">R$ 7</span></li>
+        <li><span>Coado na hora<small>V60, 300 ml</small></span><span class="price">R$ 12</span></li>
+        <li><span>Cappuccino<small>leite vaporizado, canela opcional</small></span><span class="price">R$ 14</span></li>
+        <li><span>Tônica com espresso<small>gelada, com laranja</small></span><span class="price">R$ 16</span></li>
+        <li><span>Pão de queijo<small>saído do forno</small></span><span class="price">R$ 6</span></li>
+      </ul>
+      <div class="row"><button class="pill" type="button" id="order">Pedir pelo app</button><span class="note">Preços de demonstração.</span></div>
+      <p class="demo-out" id="order-out" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<div class="band" aria-hidden="true"><div class="wide"><span>torrado na terça</span><span>•</span><span>servido até acabar</span><span>•</span><span>torrado na terça</span><span>•</span><span>servido até acabar</span><span>•</span><span>torrado na terça</span><span>•</span><span>servido até acabar</span><span>•</span><span>torrado na terça</span><span>•</span><span>servido até acabar</span><span>•</span></div></div>
+
+<section class="visit" id="visite" aria-labelledby="visite-t">
+  <h2 class="wide" id="visite-t">Passa<br>aqui.</h2>
+  <dl>
+    <dt>Endereço</dt><dd>Rua do Exemplo, 123 (endereço fictício)</dd>
+    <dt>Terça a sexta</dt><dd>7h às 18h</dd>
+    <dt>Sábado</dt><dd>8h às 14h</dd>
+    <dt>Torra</dt><dd>toda terça de manhã</dd>
+  </dl>
+</section>
+</main>
+
+<footer>
+  <a class="logo" href="#topo">torra<b>.</b></a>
+  <p>torra. é uma marca fictícia criada para demonstração: nada aqui pode ser comprado e nenhum dado é enviado.
+    Xícara: vídeo Pexels <a href="https://www.pexels.com/video/rotating-shot-of-a-cup-of-coffee-4225166/" target="_blank" rel="noopener">4225166</a>, recortado do fundo.
+    Grãos: foto Pexels de Lukas Blazek <a href="https://www.pexels.com/photo/closeup-photo-of-coffee-bean-942733/" target="_blank" rel="noopener">942733</a>, recortada.</p>
+</footer>
+
+<script src="scroll-video.js"></script>
+<script>
+(() => {
+  /* One input: s = the engine's smoothed progress, the same value that sets the cup video's time.
+     Everything below is a pure function of s: cup path, spin, bean orbit (with real depth order),
+     type, background. Nothing animates on its own clock. */
+  const stage = document.querySelector('.stage');
+  document.getElementById('order').addEventListener('click', () => {
+    document.getElementById('order-out').textContent = 'Demonstração: nenhum pedido foi feito e nada foi cobrado.';
+  });
+  if (stage.classList.contains('sv-static')) return;
+
+  const $ = (id) => document.getElementById(id);
+  const cup = $('cup'), spin = $('spin'), word = $('word'), oword = $('oword'), tag = $('tag');
+  const cHero = $('c-hero'), cOrbit = $('c-orbit'), cMenu = $('c-menu'), root = document.documentElement;
+  const beans = [...stage.querySelectorAll('.bean')];
+  const mq = matchMedia('(max-width: 760px)');
+
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const track = (pts, s) => {             // [s, value] keyframes, eased
+    if (s <= pts[0][0]) return pts[0][1];
+    for (let i = 1; i < pts.length; i++) if (s <= pts[i][0]) return lerp(pts[i - 1][1], pts[i][1], ease((s - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0])));
+    return pts[pts.length - 1][1];
+  };
+  const mix = (c1, c2, t) => '#' + [0, 2, 4].map((i) => Math.round(lerp(parseInt(c1.substr(i, 2), 16), parseInt(c2.substr(i, 2), 16), t)).toString(16).padStart(2, '0')).join('');
+
+  // cup path: x,y in % of viewport (centre), scale
+  const CUP = {
+    desk: { x: [[0, 64], [0.2, 63], [0.34, 50], [0.64, 50], [0.8, 26], [1, 26]], y: [[0, 55], [0.34, 51], [0.64, 51], [0.8, 52], [1, 52]], sc: [[0, 1], [0.2, 1], [0.34, 1.02], [0.64, 1.02], [0.8, 0.9], [1, 0.9]] },
+    mob:  { x: [[0, 52], [1, 50]], y: [[0, 56], [0.34, 50], [0.64, 50], [0.8, 29], [1, 29]], sc: [[0, 1], [0.34, 1.05], [0.64, 1.05], [0.8, 0.66], [1, 0.66]] },
+  };
+  // beans: hero position (vw, vh), spin, parallax speed; orbit angle, ring tilt offset
+  const B = [
+    { x: 84, y: 24, r: 18,  v: 1.0,  a: 0.2, oy: -4,  mx: 82, my: 30 },
+    { x: 41, y: 83, r: -12, v: 1.1,  a: 2.3, oy: 6,   mx: 82, my: 66 },
+    { x: 90, y: 78, r: -34, v: 0.7,  a: 4.0, oy: 2,   mx: 86, my: 76 },
+    { x: 46, y: 22, r: 60,  v: 0.65, a: 1.2, oy: -8,  mx: 60, my: 20 },
+    { x: 32, y: 52, r: 24,  v: 0.6,  a: 3.2, oy: 9,   mx: 14, my: 50 },
+    { x: 57, y: 15, r: 10,  v: 0.35, a: 5.0, oy: -2,  mx: 70, my: 12 },
+    { x: 10, y: 16, r: -50, v: 0.3,  a: 5.7, oy: 4,   mx: 20, my: 14 },
+    { x: 96, y: 50, r: 70,  v: 0.3,  a: 0.9, oy: -6,  mx: 92, my: 58 },
+  ];
+
+  function render(s) {
+    const m = mq.matches, vw = innerWidth / 100, vh = innerHeight / 100, K = m ? CUP.mob : CUP.desk;
+    // background: creme → espresso (orbit) → creme (menu)
+    const dark = ss(0.27, 0.34, s) * (1 - ss(0.66, 0.72, s));
+    stage.style.setProperty('--bg', mix('F3E9D8', '24150E', dark));
+    root.style.setProperty('--ink', mix('24150E', 'F3E9D8', dark));
+
+    // cup: position, scale, spin (video time does the real turn, CSS adds the rest)
+    const size = cup.offsetWidth, sc = track(K.sc, s);
+    cup.style.transform = `translate3d(${(track(K.x, s) * vw - size / 2).toFixed(1)}px, ${(track(K.y, s) * vh - size / 2).toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+    spin.style.transform = `rotate(${(-150 * s).toFixed(2)}deg)`;
+    const cupCx = track(K.x, s) * vw, cupCy = track(K.y, s) * vh, R = size * sc * 0.37;
+
+    // headline behind the cup, parallax + fade
+    word.style.transform = `translate3d(${(-s * 22).toFixed(2)}vw, ${(-s * 30).toFixed(2)}vh, 0)`;
+    word.style.opacity = (1 - ss(0.18, 0.3, s)).toFixed(3);
+    oword.style.opacity = (ss(0.34, 0.42, s) * (1 - ss(0.6, 0.66, s))).toFixed(3);
+    oword.style.transform = `scale(${(0.96 + 0.06 * ss(0.34, 0.64, s)).toFixed(4)})`;
+    tag.style.opacity = (1 - ss(0.12, 0.2, s)).toFixed(3);
+    tag.style.transform = `translate3d(0, ${(s * 30).toFixed(1)}vh, 0)`;
+
+    // copy blocks
+    const show = (el, o, dy) => { el.style.opacity = o.toFixed(3); el.style.transform = `translate3d(0, ${((1 - o) * dy).toFixed(1)}px, 0)`; el.style.visibility = o < 0.01 ? 'hidden' : 'visible'; };
+    show(cHero, 1 - ss(0.08, 0.17, s), -20);
+    show(cOrbit, ss(0.4, 0.46, s) * (1 - ss(0.6, 0.65, s)), 24);
+    show(cMenu, ss(0.8, 0.88, s), 30);
+
+    // beans: hero drift → 3D orbit around the cup → fall away
+    const inO = ss(0.26, 0.4, s), outO = ss(0.62, 0.78, s);
+    beans.forEach((el, i) => {
+      const b = B[i], depth = el.classList.contains('d2') ? 2 : el.classList.contains('d1') ? 1 : 0;
+      const hx = (m ? b.mx : b.x) * vw, hy = (m ? b.my : b.y) * vh - s * b.v * 95 * vh;
+      const th = b.a + (s - 0.3) * Math.PI * 2.4;
+      const rx = m ? R * 1.25 + depth * 3 * vw : R * 1.55 + depth * 2 * vw, ry = R * (m ? 0.5 : 0.32);
+      const z = Math.sin(th);                                   // +1 in front of the cup, −1 behind
+      const ox = cupCx + Math.cos(th) * rx, oy = cupCy + z * ry + b.oy * vh;
+      let x = lerp(hx, ox, inO), y = lerp(hy, oy, inO);
+      y += outO * outO * 140 * vh;                               // gravity
+      const orbitScale = 0.78 + 0.34 * (z + 1) / 2;
+      const scale = lerp(1, orbitScale * (depth === 0 ? 1.6 : 1), inO);
+      const rot = b.r + s * (180 + i * 40) * (i % 2 ? -1 : 1);
+      const w = el.offsetWidth, h = el.offsetHeight;
+      el.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px, ${(y - h / 2).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+      const orbiting = inO > 0.5 && outO < 0.5;
+      el.classList.toggle('front', orbiting ? z > 0 : depth === 2);
+      el.classList.toggle('back', orbiting && z < -0.15);
+      el.style.opacity = (depth === 0 ? 1 - 0.6 * inO : 1).toFixed(3);
+    });
+  }
+
+  let last = -1;
+  stage.addEventListener('sv:progress', (e) => { const s = e.detail.smooth; if (s !== last) { last = s; render(s); } });
+  mq.addEventListener('change', () => render(Math.max(0, last)));
+  addEventListener('resize', () => render(Math.max(0, last)));
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) root.style.setProperty('--ink', '#24150E'); }).observe(stage);
+  render(0);
+})();
+</script>
+</body>
+</html>

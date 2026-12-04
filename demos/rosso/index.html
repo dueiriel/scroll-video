@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ROSSO V8 — Agende seu test-drive</title>
+<meta name="description" content="Role a página e veja o ROSSO V8 passar. 720 cv, 0 a 100 km/h em 2,9 s.">
+<meta name="theme-color" content="#0A0A0B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="media/hero.jpg">
+<link rel="stylesheet" href="../engine/scroll-video.css">
+<style>
+  :root {
+    --bg: #0A0A0B; --fg: #F1EFEC; --mute: #8B8884; --red: #E3241B; --line: rgba(241,239,236,.12);
+    --sans: "Archivo", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    --pad: clamp(18px, 3.4vw, 48px);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--fg); font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+
+  .nav { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 18px var(--pad); }
+  .logo { font: 900 22px/1 var(--sans); font-stretch: 125%; letter-spacing: -.02em; }
+  .logo span { color: var(--red); }
+  .nav-cta { font: 600 13px var(--sans); background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 2px; transition: background .2s; }
+  .nav-cta:hover { background: var(--red); color: #fff; }
+
+  /* HERO scroll-video */
+  .hero .sv-sticky { background: #1a0d0b; }
+  .hero .sv-sticky::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(to top, rgba(10,10,11,.85), rgba(10,10,11,0) 40%), linear-gradient(to right, rgba(10,10,11,.55), rgba(10,10,11,0) 50%);
+  }
+  .hero .sv-step { position: absolute; left: var(--pad); bottom: calc(120px + env(safe-area-inset-bottom)); max-width: 92vw; transform: translateX(-24px); }
+  .hero .sv-step.is-active { transform: none; }
+
+  .mega { font: 900 clamp(72px, 15vw, 260px)/.8 var(--sans); font-stretch: 62%; letter-spacing: -.02em; text-transform: uppercase; }
+  .mega .r { color: var(--red); }
+  .tag { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; color: var(--fg); text-shadow: 0 1px 12px rgba(0,0,0,.5); }
+  .tag::before { content: ""; width: 22px; height: 2px; background: var(--red); }
+  .lede { margin-top: 18px; max-width: 40ch; color: rgba(241,239,236,.78); font-size: clamp(15px, 1.3vw, 18px); }
+  .num { font: 800 clamp(96px, 18vw, 300px)/.78 var(--sans); font-stretch: 62%; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .num small { font-size: .22em; font-stretch: 100%; font-weight: 600; letter-spacing: 0; margin-left: .2em; color: var(--mute); }
+
+  /* HUD */
+  .hud { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(28px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 20px; }
+  .bar { flex: 1; height: 2px; background: var(--line); position: relative; overflow: hidden; }
+  .bar::after { content: ""; position: absolute; inset: 0; background: var(--red); transform-origin: left; transform: scaleX(var(--p, 0)); }
+  .speed { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 13px; min-width: 112px; text-align: right; }
+  .speed b { font-size: 22px; font-weight: 500; }
+  .load { position: absolute; top: 0; left: 0; height: 2px; width: calc(var(--load, 0) * 100%); background: var(--fg); opacity: .5; transition: opacity .6s; }
+  .sv.is-loaded .load { opacity: 0; }
+
+  /* SPECS */
+  .specs { padding: clamp(96px, 12vw, 180px) var(--pad); }
+  .specs-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 56px; }
+  .specs-head h2 { font: 800 clamp(44px, 6vw, 96px)/.9 var(--sans); font-stretch: 70%; text-transform: uppercase; letter-spacing: -.01em; max-width: 14ch; }
+  .specs-head p { color: var(--mute); max-width: 36ch; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+  .cell { padding: 28px 20px 32px 0; border-bottom: 1px solid var(--line); }
+  .cell + .cell { padding-left: 20px; border-left: 1px solid var(--line); }
+  .cell .mono { color: var(--mute); }
+  .cell b { display: block; margin-top: 18px; font: 800 clamp(48px, 5.4vw, 84px)/.9 var(--sans); font-stretch: 62%; font-variant-numeric: tabular-nums; }
+  .cell b small { font-size: .3em; font-stretch: 100%; font-weight: 600; color: var(--mute); margin-left: 4px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr 1fr; } .cell:nth-child(3) { border-left: 0; padding-left: 0; } }
+
+  /* DETALHES scroll-video */
+  .det .sv-sticky { background: #2a1512; }
+  .det .sv-sticky::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 80% 50%, rgba(10,10,11,0) 30%, rgba(10,10,11,.7)); }
+  .det .sv-step { position: absolute; left: var(--pad); top: 50%; transform: translateY(-40%); max-width: 520px; }
+  .det .sv-step.is-active { transform: translateY(-50%); }
+  .det h2 { font: 800 clamp(48px, 7vw, 120px)/.86 var(--sans); font-stretch: 62%; text-transform: uppercase; }
+  .det .counter { position: absolute; right: var(--pad); top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; color: rgba(241,239,236,.6); }
+
+  /* TEST-DRIVE */
+  .drive { padding: clamp(96px, 12vw, 180px) var(--pad) 80px; display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: end; border-top: 1px solid var(--line); }
+  .drive h2 { font: 900 clamp(64px, 10vw, 176px)/.82 var(--sans); font-stretch: 62%; text-transform: uppercase; letter-spacing: -.02em; }
+  .drive h2 span { color: var(--red); }
+  .drive p { color: var(--mute); margin-top: 22px; max-width: 40ch; }
+  form { display: grid; gap: 12px; }
+  input, select { font: 400 16px var(--sans); color: var(--fg); background: #141416; border: 1px solid var(--line); border-radius: 2px; padding: 16px; outline: none; transition: border-color .2s; width: 100%; }
+  input:focus, select:focus { border-color: var(--red); }
+  button { font: 700 15px var(--sans); text-transform: uppercase; letter-spacing: .06em; background: var(--red); color: #fff; border: 0; padding: 20px; border-radius: 2px; cursor: pointer; transition: transform .15s ease, filter .2s; }
+  button:hover { filter: brightness(1.1); }
+  button:active { transform: scale(.98); }
+  @media (max-width: 860px) { .drive { grid-template-columns: 1fr; } }
+
+  footer { padding: 28px var(--pad) 40px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; color: var(--mute); border-top: 1px solid var(--line); }
+  footer a { text-decoration: underline; text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="#">ROSSO<span>.</span></a>
+  <a class="nav-cta" href="#drive">Test-drive</a>
+</header>
+
+<!-- HERO: o carro passa conforme o scroll -->
+<section class="sv hero" data-src="media/hero.mp4" data-poster="media/hero.jpg" data-src-mobile="media/hero-m.mp4" data-poster-mobile="media/hero-m.jpg" data-length="560">
+  <div class="sv-sticky">
+    <div class="load"></div>
+
+    <div class="sv-step" data-from="-0.01" data-to="0.16">
+      <span class="tag mono">Novo · V8 biturbo</span>
+      <h1 class="mega">Rosso<span class="r">V8</span></h1>
+      <p class="lede">Role devagar. Ele passa na velocidade do seu dedo.</p>
+    </div>
+    <div class="sv-step" data-from="0.20" data-to="0.40">
+      <span class="tag mono">Potência</span>
+      <div class="num">720<small>cv</small></div>
+      <p class="lede">A 8.000 rpm, sem atraso de turbo que você consiga perceber.</p>
+    </div>
+    <div class="sv-step" data-from="0.44" data-to="0.64">
+      <span class="tag mono">0 – 100 km/h</span>
+      <div class="num">2,9<small>s</small></div>
+      <p class="lede">Tração traseira e controle de largada que lê a aderência do asfalto 200 vezes por segundo.</p>
+    </div>
+    <div class="sv-step" data-from="0.68" data-to="0.86">
+      <span class="tag mono">Velocidade máxima</span>
+      <div class="num">340<small>km/h</small></div>
+    </div>
+    <div class="sv-step" data-from="0.90" data-to="1.01">
+      <h2 class="mega">Já foi<span class="r">.</span></h2>
+      <p class="lede">Agora imagina dirigindo.</p>
+    </div>
+
+    <div class="hud">
+      <span class="mono">Rosso V8</span>
+      <div class="bar"></div>
+      <span class="speed"><b id="kmh">0</b> km/h</span>
+    </div>
+  </div>
+</section>
+
+<!-- SPECS -->
+<section class="specs">
+  <div class="specs-head">
+    <h2>Números que você sente nas costas.</h2>
+    <p>Motor central-traseiro, câmbio de dupla embreagem com 8 marchas e chassi em alumínio com 30% menos peso.</p>
+  </div>
+  <div class="grid">
+    <div class="cell"><span class="mono">Motor</span><b>3.9<small>L V8</small></b></div>
+    <div class="cell"><span class="mono">Torque</span><b>800<small>Nm</small></b></div>
+    <div class="cell"><span class="mono">Peso seco</span><b>1.435<small>kg</small></b></div>
+    <div class="cell"><span class="mono">0 – 200 km/h</span><b>7,9<small>s</small></b></div>
+  </div>
+</section>
+
+<!-- DETALHES: segundo vídeo no scroll -->
+<section class="sv det" data-src="media/detalhes.mp4" data-poster="media/detalhes.jpg" data-src-mobile="media/detalhes-m.mp4" data-poster-mobile="media/detalhes-m.jpg" data-length="420">
+  <div class="sv-sticky">
+    <div class="sv-step" data-from="0.04" data-to="0.46">
+      <span class="tag mono">Design</span>
+      <h2>Cada curva saiu do túnel de vento.</h2>
+      <p class="lede">Os faróis afinam o ar em direção às entradas laterais. Nada aqui é enfeite.</p>
+    </div>
+    <div class="sv-step" data-from="0.54" data-to="0.96">
+      <span class="tag mono">Rodas forjadas 20"</span>
+      <h2>Leves onde precisa. Fortes onde importa.</h2>
+      <p class="lede">Pinças de carbono-cerâmica atrás de cada raio. 100 a 0 km/h em 29 metros.</p>
+    </div>
+    <span class="counter mono" id="det-count">0%</span>
+  </div>
+</section>
+
+<!-- TEST-DRIVE -->
+<section class="drive" id="drive">
+  <div>
+    <h2>Seu test&#8209;drive<span>.</span></h2>
+    <p>Levamos o carro até você, em pista fechada ou na estrada. Vagas limitadas a seis por fim de semana.</p>
+  </div>
+  <form onsubmit="event.preventDefault(); this.querySelector('button').textContent = 'Recebido — ligamos em breve';">
+    <input name="nome" placeholder="Nome completo" autocomplete="name" required aria-label="Nome completo">
+    <input name="whatsapp" type="tel" inputmode="tel" placeholder="WhatsApp" autocomplete="tel" required aria-label="WhatsApp">
+    <select name="cidade" aria-label="Cidade" required>
+      <option value="">Cidade</option><option>São Paulo</option><option>Rio de Janeiro</option><option>Belo Horizonte</option><option>Curitiba</option>
+    </select>
+    <button type="submit">Quero acelerar</button>
+  </form>
+</section>
+
+<footer class="mono">
+  <span>ROSSO · página demonstrativa do efeito scroll-video · especificações fictícias</span>
+  <span>Vídeos: <a href="https://www.pexels.com/video/sleek-red-sports-car-on-scenic-highway-32098956/" target="_blank" rel="noopener">Pexels 32098956</a> · <a href="https://www.pexels.com/video/video-of-a-luxury-sports-car-5309351/" target="_blank" rel="noopener">5309351</a></span>
+</footer>
+
+<script src="../engine/scroll-video.js"></script>
+<script>
+  // velocímetro: 0 → 340 km/h com curva de aceleração (rápido no começo, satura no fim)
+  const kmh = document.getElementById('kmh');
+  document.querySelector('.hero').addEventListener('sv:progress', (e) => {
+    const p = e.detail.progress;
+    kmh.textContent = Math.round(340 * (1 - Math.pow(1 - p, 2.4)));
+  });
+  const dc = document.getElementById('det-count');
+  document.querySelector('.det').addEventListener('sv:progress', (e) => {
+    dc.textContent = Math.round(e.detail.progress * 100) + '%';
+  });
+</script>
+</body>
+</html>

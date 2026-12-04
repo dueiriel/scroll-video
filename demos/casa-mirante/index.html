@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Casa Mirante — Residência em Alto de Pinheiros</title>
+<meta name="description" content="Percorra a Casa Mirante rolando a página. 412 m², quatro suítes, luz natural do hall ao living.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="media/tour.jpg">
+<link rel="stylesheet" href="../engine/scroll-video.css">
+<style>
+  :root {
+    --bone: #F2EEE7; --paper: #FAF8F4; --ink: #1B1916; --mute: #6F685E;
+    --oak: #A5714A; --line: rgba(27,25,22,.14);
+    --serif: "Instrument Serif", Georgia, serif;
+    --sans: "Geist", system-ui, sans-serif;
+    --pad: clamp(20px, 4vw, 56px);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--bone); color: var(--ink); font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+
+  /* NAV */
+  .nav {
+    position: fixed; inset: 0 0 auto; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px var(--pad); color: #fff; mix-blend-mode: difference;
+  }
+  .brand { font: 400 26px/1 var(--serif); letter-spacing: -.01em; }
+  .nav ul { display: flex; gap: 28px; list-style: none; padding: 0; font-size: 13px; letter-spacing: .02em; }
+  .nav-cta { font-size: 13px; border: 1px solid currentColor; padding: 9px 16px; border-radius: 999px; }
+  @media (max-width: 760px) { .nav ul { display: none; } }
+
+  /* TOUR (scroll video) */
+  .tour .sv-sticky { color: #fff; }
+  .tour .sv-sticky::after { /* scrim para leitura */
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(to top, rgba(18,15,12,.72) 0%, rgba(18,15,12,.0) 46%),
+      linear-gradient(to bottom, rgba(18,15,12,.35) 0%, rgba(18,15,12,0) 22%);
+  }
+  .tour .sv-sticky { background: #2a251f; }
+  .step-wrap { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .sv-step { position: absolute; left: 0; bottom: 0; max-width: 640px; transform: translateY(18px); }
+  .sv-step.is-active { transform: none; }
+  .kicker { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; opacity: .8; display: block; margin-bottom: 14px; }
+  .hero-title { font: 400 clamp(64px, 11vw, 168px)/.86 var(--serif); letter-spacing: -.025em; }
+  .hero-title em { font-style: italic; color: #E9D6BF; }
+  .step-title { font: 400 clamp(40px, 5.6vw, 80px)/.95 var(--serif); letter-spacing: -.02em; margin-bottom: 14px; }
+  .step-body { font-size: clamp(15px, 1.3vw, 18px); max-width: 44ch; opacity: .88; font-weight: 300; }
+  .hint { display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; font-size: 13px; opacity: .8; }
+  .hint i { width: 1px; height: 36px; background: linear-gradient(#fff, transparent); animation: drip 1.8s ease-in-out infinite; transform-origin: top; }
+  @keyframes drip { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+  /* Trilho de cômodos */
+  .rail {
+    position: absolute; left: var(--pad); right: var(--pad); bottom: calc(32px + env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 18px; align-items: end; font-size: 12px; letter-spacing: .06em;
+  }
+  .rail span { position: relative; padding-top: 12px; opacity: .55; transition: opacity .3s; }
+  .rail span::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: rgba(255,255,255,.3); }
+  .rail span::after {
+    content: ""; position: absolute; top: 0; left: 0; height: 1px; background: #fff;
+    width: calc(clamp(0, (var(--p) - var(--a)) / (var(--b) - var(--a)), 1) * 100%);
+  }
+  .rail .count { font-variant-numeric: tabular-nums; opacity: .7; padding-top: 0; }
+  .rail .count::before, .rail .count::after { display: none; }
+  .loadbar { position: absolute; top: 0; left: 0; height: 2px; background: var(--oak); width: calc(var(--load, 0) * 100%); transition: width .2s, opacity .6s; z-index: 2; }
+  .sv.is-loaded .loadbar { opacity: 0; }
+
+  /* FICHA */
+  section.block { padding: clamp(96px, 14vw, 200px) var(--pad); }
+  .intro { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .intro h2 { font: 400 clamp(40px, 5vw, 76px)/.98 var(--serif); letter-spacing: -.02em; }
+  .intro h2 em { color: var(--oak); }
+  .intro p { color: var(--mute); font-size: 18px; font-weight: 300; max-width: 52ch; }
+  .intro p + p { margin-top: 18px; }
+  .facts { margin-top: clamp(64px, 9vw, 120px); display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+  .fact { padding: 28px 24px 0 0; }
+  .fact + .fact { border-left: 1px solid var(--line); padding-left: 24px; }
+  .fact b { display: block; font: 400 clamp(48px, 6vw, 92px)/1 var(--serif); letter-spacing: -.03em; font-variant-numeric: lining-nums; }
+  .fact b small { font-size: .38em; letter-spacing: 0; margin-left: 4px; }
+  .fact span { display: block; margin-top: 10px; font-size: 13px; color: var(--mute); }
+  @media (max-width: 860px) {
+    .intro { grid-template-columns: 1fr; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .fact:nth-child(3) { border-left: 0; padding-left: 0; }
+    .fact:nth-child(n+3) { border-top: 1px solid var(--line); margin-top: 28px; }
+  }
+
+  /* JANTAR (2º scroll video) */
+  .jantar .sv-sticky { color: #fff; }
+  .jantar .sv-sticky::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to left, rgba(18,15,12,.66), rgba(18,15,12,0) 55%); }
+  .jantar .sv-step { left: auto; right: var(--pad); bottom: auto; top: 50%; transform: translateY(-40%); max-width: 460px; position: absolute; }
+  .jantar .sv-step.is-active { transform: translateY(-50%); }
+  .jantar .hero-title { font-size: clamp(56px, 8vw, 128px); }
+  @media (max-width: 760px) { .jantar .sv-step { left: var(--pad); top: auto; bottom: 80px; transform: translateY(18px); } .jantar .sv-step.is-active { transform: none; } }
+
+  /* MATERIAIS */
+  .materials { background: var(--paper); }
+  .mat-head { display: flex; justify-content: space-between; align-items: end; gap: 32px; margin-bottom: 48px; flex-wrap: wrap; }
+  .mat-head h2 { font: 400 clamp(36px, 4.4vw, 64px)/1 var(--serif); letter-spacing: -.02em; max-width: 16ch; }
+  .mat-head p { color: var(--mute); max-width: 38ch; font-weight: 300; }
+  .mat-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
+  .mat-grid figure { margin: 0; }
+  .mat-grid img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 2px; }
+  .mat-grid figure:first-child img { aspect-ratio: auto; height: 100%; }
+  .mat-grid figure:first-child { grid-row: span 1; }
+  .mat-grid figcaption { display: flex; justify-content: space-between; font-size: 13px; padding-top: 12px; color: var(--mute); }
+  .mat-grid figcaption b { color: var(--ink); font-weight: 500; }
+  @media (max-width: 860px) { .mat-grid { grid-template-columns: 1fr 1fr; } .mat-grid figure:first-child { grid-column: span 2; } .mat-grid figure:first-child img { aspect-ratio: 16/10; } }
+
+  /* VISITA */
+  .visit { background: var(--ink); color: var(--bone); display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: end; }
+  .visit h2 { font: 400 clamp(48px, 7vw, 112px)/.92 var(--serif); letter-spacing: -.025em; }
+  .visit h2 em { color: #D7B08C; }
+  .visit p { color: rgba(242,238,231,.62); margin-top: 20px; max-width: 42ch; font-weight: 300; }
+  form { display: grid; gap: 14px; }
+  label { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: rgba(242,238,231,.55); display: grid; gap: 8px; }
+  input { font: 400 17px var(--sans); color: var(--bone); background: transparent; border: 0; border-bottom: 1px solid rgba(242,238,231,.25); padding: 10px 0; outline: none; transition: border-color .2s; }
+  input:focus { border-color: #D7B08C; }
+  button { margin-top: 14px; font: 500 15px var(--sans); background: var(--bone); color: var(--ink); border: 0; padding: 18px 24px; border-radius: 999px; cursor: pointer; transition: transform .15s ease, background .2s; }
+  button:hover { background: #fff; }
+  button:active { transform: scale(.98); }
+  @media (max-width: 860px) { .visit { grid-template-columns: 1fr; } }
+
+  footer { background: var(--ink); color: rgba(242,238,231,.45); padding: 28px var(--pad) 36px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12px; border-top: 1px solid rgba(242,238,231,.1); }
+  footer a { text-decoration: underline; text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#">Casa Mirante</a>
+  <ul><li><a href="#casa">A casa</a></li><li><a href="#materiais">Materiais</a></li><li><a href="#visita">Visita</a></li></ul>
+  <a class="nav-cta" href="#visita">Agendar visita</a>
+</header>
+
+<!-- 1 · TOUR: o vídeo anda conforme o scroll -->
+<section class="sv tour" data-src="media/tour.mp4" data-poster="media/tour.jpg" data-src-mobile="media/tour-m.mp4" data-poster-mobile="media/tour-m.jpg" data-length="620">
+  <div class="sv-sticky">
+    <div class="loadbar"></div>
+
+    <div class="step-wrap">
+      <div class="sv-step" data-from="-0.01" data-to="0.13">
+        <span class="kicker">Alto de Pinheiros · São Paulo</span>
+        <h1 class="hero-title">Entre.<br><em>Sem pressa.</em></h1>
+        <span class="hint"><i></i>Role para percorrer a casa</span>
+      </div>
+      <div class="sv-step" data-from="0.15" data-to="0.36">
+        <span class="kicker">01 — Hall</span>
+        <h2 class="step-title">A luz chega<br>antes de você.</h2>
+        <p class="step-body">Pé-direito de 4,2 m, escada de degraus flutuantes e piso de carvalho europeu que corre sem soleira até o jardim.</p>
+      </div>
+      <div class="sv-step" data-from="0.40" data-to="0.62">
+        <span class="kicker">02 — Integração</span>
+        <h2 class="step-title">Um só plano,<br>três ambientes.</h2>
+        <p class="step-body">Estar, jantar e lareira dividem 96 m² sem uma parede no caminho. A casa inteira se vê de qualquer ponto.</p>
+      </div>
+      <div class="sv-step" data-from="0.66" data-to="0.88">
+        <span class="kicker">03 — Living</span>
+        <h2 class="step-title">Voltado para<br>o poente.</h2>
+        <p class="step-body">Caixilhos do piso ao forro em três faces. Às 17h, o sol atravessa a sala de ponta a ponta.</p>
+      </div>
+      <div class="sv-step" data-from="0.91" data-to="1.01">
+        <h2 class="step-title">E isso é só<br>o térreo.</h2>
+      </div>
+    </div>
+
+    <nav class="rail" aria-label="Progresso do tour">
+      <span style="--a:.0;--b:.38">Hall</span>
+      <span style="--a:.38;--b:.64">Integração</span>
+      <span style="--a:.64;--b:1">Living</span>
+      <span class="count" id="tour-count">0:00 / 0:21</span>
+    </nav>
+  </div>
+</section>
+
+<!-- 2 · FICHA -->
+<section class="block" id="casa">
+  <div class="intro">
+    <h2>Projetada para a luz <em>do fim da tarde.</em></h2>
+    <div>
+      <p>A Casa Mirante foi implantada no ponto mais alto do lote, girada 14° em relação à rua para que o living receba o sol poente o ano inteiro sem aquecer os quartos.</p>
+      <p>Concreto aparente, carvalho e vidro. Três materiais, nenhum revestimento que precise ser trocado em vinte anos.</p>
+    </div>
+  </div>
+  <div class="facts">
+    <div class="fact"><b>412<small>m²</small></b><span>área privativa</span></div>
+    <div class="fact"><b>4</b><span>suítes, uma no térreo</span></div>
+    <div class="fact"><b>4,2<small>m</small></b><span>pé-direito do living</span></div>
+    <div class="fact"><b>1.080<small>m²</small></b><span>de terreno com jardim</span></div>
+  </div>
+</section>
+
+<!-- 3 · JANTAR: segundo vídeo no scroll -->
+<section class="sv jantar" data-src="media/jantar.mp4" data-poster="media/jantar.jpg" data-src-mobile="media/jantar-m.mp4" data-poster-mobile="media/jantar-m.jpg" data-length="360">
+  <div class="sv-sticky">
+    <div class="sv-step" data-from="0.08" data-to="0.92">
+      <span class="kicker">04 — Jantar</span>
+      <h2 class="hero-title">A mesa<br><em>é o centro.</em></h2>
+      <p class="step-body" style="margin-top:18px">Doze lugares sob um pendente de cristal soprado, a três passos da cozinha gourmet e do deck.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · MATERIAIS (stills tirados dos próprios frames) -->
+<section class="block materials" id="materiais">
+  <div class="mat-head">
+    <h2>Poucos materiais, escolhidos uma vez.</h2>
+    <p>Cada acabamento foi especificado para envelhecer bem, não para ser substituído.</p>
+  </div>
+  <div class="mat-grid">
+    <figure><img src="media/still-living.jpg" alt="Living com sofás claros, lareira e janelas do piso ao teto" loading="lazy"><figcaption><b>Living</b><span>96 m²</span></figcaption></figure>
+    <figure><img src="media/still-hall.jpg" alt="Escada com degraus de madeira e guarda-corpo de vidro" loading="lazy"><figcaption><b>Carvalho europeu</b><span>piso e escada</span></figcaption></figure>
+    <figure><img src="media/still-jantar.jpg" alt="Mesa de jantar de vidro com cadeiras brancas" loading="lazy"><figcaption><b>Vidro extra-clear</b><span>mesa e caixilhos</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- 5 · VISITA -->
+<section class="block visit" id="visita">
+  <div>
+    <h2>Agora veja <em>pessoalmente.</em></h2>
+    <p>Visitas privadas de terça a sábado, com o arquiteto responsável. Respondemos em até duas horas.</p>
+  </div>
+  <form onsubmit="event.preventDefault(); this.querySelector('button').textContent = 'Recebido. Falamos em breve.';">
+    <label>Nome<input name="nome" autocomplete="name" required></label>
+    <label>WhatsApp<input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required></label>
+    <button type="submit">Quero agendar minha visita</button>
+  </form>
+</section>
+
+<footer>
+  <span>Casa Mirante · página demonstrativa do efeito scroll-video</span>
+  <span>Vídeos: <a href="https://www.pexels.com/video/video-of-a-house-interior-7578546/" target="_blank" rel="noopener">Pexels 7578546</a> e <a href="https://www.pexels.com/video/video-of-a-house-interior-7578552/" target="_blank" rel="noopener">7578552</a></span>
+</footer>
+
+<script src="../engine/scroll-video.js"></script>
+<script>
+  const tour = document.querySelector('.tour'), count = document.getElementById('tour-count');
+  tour.addEventListener('sv:progress', (e) => {
+    const t = Math.round(e.detail.time); count.textContent = '0:' + String(t).padStart(2, '0') + ' / 0:21';
+  });
+</script>
+</body>
+</html>

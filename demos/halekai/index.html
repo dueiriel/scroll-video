@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halekai — Oceanfront Residence, North Shore Kauaʻi | Harrow &amp; Lark</title>
+<meta name="description" content="Walk the lanai of Halekai, a cliffside residence on Kauaʻi's North Shore. Five bedrooms, a 120-foot infinity edge and nothing between you and the Pacific.">
+<meta name="theme-color" content="#EEE7DB">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="media/lanai.jpg">
+<link rel="stylesheet" href="scroll-video.css">
+<style>
+  :root {
+    --sand: #EEE7DB; --shell: #F7F3EC; --ink: #13202A; --ink-2: #44515A; --mute: #7D8790;
+    --sea: #1E6670; --sun: #B8925A; --line: rgba(19,32,42,.14);
+    --serif: "Bodoni Moda", "Didot", Georgia, serif;
+    --sans: "Hanken Grotesk", system-ui, sans-serif;
+    --pad: clamp(20px, 4vw, 64px);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--sand); color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+  .eyebrow { font: 500 11.5px/1.2 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--ink-2); }
+  .serif { font-family: var(--serif); font-optical-sizing: auto; }
+
+  /* NAV */
+  .nav { position: fixed; inset: 0 0 auto; z-index: 50; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px var(--pad); background: rgba(238,231,219,.86); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); border-bottom: 1px solid var(--line); }
+    .mark { font: 500 15px/1 var(--serif); letter-spacing: .28em; text-transform: uppercase; }
+  .mark small { display: block; font: 500 9px/1 var(--sans); letter-spacing: .3em; margin-top: 6px; color: var(--ink-2); }
+  .nav ul { display: flex; gap: 30px; list-style: none; padding: 0; font-size: 13px; letter-spacing: .04em; }
+  .nav ul a { position: relative; }
+  .nav ul a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+  .nav ul a:hover::after { transform: scaleX(1); }
+  .nav-cta { justify-self: end; font: 500 13px var(--sans); letter-spacing: .04em; padding: 11px 18px; border: 1px solid var(--ink); border-radius: 999px; transition: background .25s, color .25s; }
+  .nav-cta:hover { background: var(--ink); color: var(--shell); }
+  @media (max-width: 900px) { .nav { grid-template-columns: 1fr auto; } .nav ul { display: none; } }
+
+  /* ── SPLIT SCROLL-VIDEO (lanai, path) ── */
+  .split .sv-sticky { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--sand); }
+  .split .sv-media { left: 50%; width: 50%; z-index: 0; }
+  .split.flip .sv-media { left: 0; }
+  .split.flip .copy { grid-column: 2; }
+  .copy { position: relative; grid-column: 1; height: 100%; padding: 120px var(--pad) 48px; display: grid; grid-template-rows: auto 1fr auto; }
+  .stage { position: relative; align-self: center; min-height: 340px; }
+  .split .sv-step { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(calc(-50% + 22px)); }
+  .split .sv-step.is-active { transform: translateY(-50%); }
+  .h-display { font: 400 clamp(64px, 8.6vw, 148px)/.88 var(--serif); letter-spacing: -.035em; }
+  .h-display em { font-style: italic; font-weight: 400; color: var(--sea); }
+  .h-step { font: 400 clamp(40px, 4.6vw, 76px)/.96 var(--serif); letter-spacing: -.025em; margin: 18px 0 20px; }
+  .h-step em { font-style: italic; color: var(--sea); }
+  .lede { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; color: var(--ink-2); max-width: 40ch; font-weight: 300; }
+  .price { margin-top: 28px; display: flex; gap: 22px; align-items: baseline; flex-wrap: wrap; }
+  .price b { font: 400 30px/1 var(--serif); letter-spacing: -.01em; }
+  .price span { font-size: 13px; color: var(--mute); }
+  .hint { margin-top: 30px; display: inline-flex; gap: 12px; align-items: center; font-size: 12.5px; color: var(--mute); letter-spacing: .04em; }
+  .hint i { width: 1px; height: 34px; background: linear-gradient(var(--ink), transparent); animation: drip 2s cubic-bezier(.5,0,.3,1) infinite; transform-origin: top; }
+  @keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 55% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+
+  /* rail + live readout */
+  .meta { display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+  .rail { display: grid; gap: 10px; font-size: 12px; letter-spacing: .06em; color: var(--mute); min-width: 180px; }
+  .rail span { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: center; transition: color .3s; }
+  .rail span::after { content: ""; height: 1px; background: linear-gradient(to right, var(--ink) calc(clamp(0, (var(--p) - var(--a)) / (var(--b) - var(--a)), 1) * 100%), var(--line) 0); }
+  .rail span b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .readout { text-align: right; }
+  .readout .eyebrow { display: block; margin-bottom: 8px; color: var(--mute); }
+  .readout output { font: 400 44px/1 var(--serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums lining-nums; }
+  .readout output small { font: 400 14px var(--sans); color: var(--mute); margin-left: 4px; letter-spacing: 0; }
+
+  /* the video window: hairline + coordinates over it */
+  .frame-tag { position: absolute; z-index: 1; right: var(--pad); bottom: 32px; color: #fff; font: 500 11px/1.4 var(--sans); letter-spacing: .2em; text-transform: uppercase; text-align: right; text-shadow: 0 1px 14px rgba(0,0,0,.45); }
+  .split.flip .frame-tag { right: auto; left: calc(var(--pad)); text-align: left; }
+  .split .sv-sticky::before { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--line); }
+  .loadbar { position: absolute; z-index: 2; top: 0; left: 0; height: 2px; background: var(--sea); width: calc(var(--load, 0) * 100%); transition: width .2s, opacity .8s; }
+  .sv.is-loaded .loadbar { opacity: 0; }
+
+  @media (max-width: 900px) {
+    .split .sv-sticky { grid-template-columns: 1fr; background: #0e1820; color: #fff; }
+    .split .sv-media, .split.flip .sv-media { left: 0; width: 100%; }
+    .split .sv-sticky::before { display: none; }
+    .split .sv-sticky::after { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(to top, rgba(10,18,24,.82) 0%, rgba(10,18,24,.15) 55%, rgba(10,18,24,.35) 100%); pointer-events: none; }
+    .copy, .split.flip .copy { grid-column: 1; z-index: 1; padding: 96px var(--pad) 32px; }
+    .stage { align-self: end; min-height: 300px; }
+    .split .sv-step { top: auto; bottom: 0; transform: translateY(22px); }
+    .split .sv-step.is-active { transform: none; }
+    .h-display em, .h-step em { color: #9FD3D6; }
+    .lede, .price span, .hint, .rail { color: rgba(255,255,255,.78); }
+    .eyebrow { color: rgba(255,255,255,.75); }
+    .hint i { background: linear-gradient(#fff, transparent); }
+    .rail span::after { background: linear-gradient(to right, #fff calc(clamp(0, (var(--p) - var(--a)) / (var(--b) - var(--a)), 1) * 100%), rgba(255,255,255,.25) 0); }
+    .readout output small, .readout .eyebrow { color: rgba(255,255,255,.7); }
+    .frame-tag { display: none; }
+    .meta { margin-top: 24px; }
+  }
+
+  /* ── FACTS ── */
+  .facts { padding: clamp(96px, 12vw, 180px) var(--pad) clamp(80px, 9vw, 140px); background: var(--shell); }
+  .facts-head { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 6vw, 110px); align-items: end; }
+  .facts-head h2 { font: 400 clamp(40px, 5vw, 80px)/1 var(--serif); letter-spacing: -.025em; }
+  .facts-head h2 em { font-style: italic; color: var(--sea); }
+  .facts-head p { color: var(--ink-2); font-size: 18px; font-weight: 300; max-width: 50ch; }
+  .facts-head p + p { margin-top: 16px; }
+  .nums { margin-top: clamp(56px, 7vw, 100px); display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); }
+  .num { padding: 26px 20px 0 0; }
+  .num + .num { padding-left: 20px; border-left: 1px solid var(--line); }
+  .num b { display: block; font: 400 clamp(40px, 4.4vw, 68px)/1 var(--serif); letter-spacing: -.03em; font-variant-numeric: lining-nums; }
+  .num b small { font-size: .36em; margin-left: 4px; letter-spacing: 0; color: var(--ink-2); }
+  .num span { display: block; margin-top: 10px; font-size: 13px; color: var(--mute); }
+  @media (max-width: 900px) {
+    .facts-head { grid-template-columns: 1fr; }
+    .nums { grid-template-columns: 1fr 1fr; }
+    .num:nth-child(odd) { border-left: 0; padding-left: 0; }
+    .num:nth-child(n+3) { border-top: 1px solid var(--line); margin-top: 24px; }
+  }
+
+  /* ── SKY (full-bleed time-lapse) ── */
+  .sky .sv-sticky { color: #fff; background: #5d7f8c; display: grid; place-items: center; text-align: center; }
+  .sky .sv-sticky::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 50% 55%, rgba(8,20,28,.05), rgba(8,20,28,.5)); }
+  .sky .sv-step { padding: 0 var(--pad); transform: translateY(16px); }
+  .sky .sv-step.is-active { transform: none; }
+  .sky .eyebrow { color: rgba(255,255,255,.85); }
+  .sky h2 { font: 400 clamp(52px, 8vw, 136px)/.9 var(--serif); letter-spacing: -.03em; margin-top: 18px; text-shadow: 0 2px 40px rgba(0,0,0,.25); }
+  .sky h2 em { font-style: italic; }
+  .clock { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(32px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; gap: 20px; font: 500 12px var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+  .clock .track { flex: 1; height: 1px; background: rgba(255,255,255,.35); position: relative; }
+  .clock .track::after { content: ""; position: absolute; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: #fff; left: calc(var(--p, 0) * 100%); transform: translateX(-50%); }
+  .clock output { font: 400 28px/1 var(--serif); letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums lining-nums; min-width: 4.6em; text-align: right; }
+
+  /* ── DETAILS ── */
+  .details { padding: clamp(96px, 12vw, 180px) var(--pad); }
+  .details-head { display: flex; justify-content: space-between; align-items: end; gap: 32px; flex-wrap: wrap; margin-bottom: clamp(40px, 5vw, 72px); }
+  .details-head h2 { font: 400 clamp(36px, 4.4vw, 68px)/1 var(--serif); letter-spacing: -.025em; max-width: 15ch; }
+  .details-head p { color: var(--ink-2); max-width: 38ch; font-weight: 300; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 3vw, 48px); }
+  .col h3 { font: 500 12px var(--sans); letter-spacing: .2em; text-transform: uppercase; padding-bottom: 14px; border-bottom: 1px solid var(--ink); margin-bottom: 8px; }
+  .col ul { list-style: none; padding: 0; }
+  .col li { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .col li span { color: var(--mute); text-align: right; }
+  .stills { margin-top: clamp(64px, 8vw, 120px); display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 14px; }
+  .stills figure { margin: 0; }
+  .stills img { width: 100%; height: clamp(320px, 42vw, 620px); object-fit: cover; object-position: 50% 74%; }
+  .stills figcaption { display: flex; justify-content: space-between; padding-top: 12px; font-size: 13px; color: var(--mute); }
+  .stills figcaption b { color: var(--ink); font-weight: 500; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } .stills { grid-template-columns: 1fr 1fr; } .stills figure:first-child { grid-column: span 2; } .stills img { height: 300px; } }
+
+  /* ── SHOWING ── */
+  .showing { background: var(--ink); color: var(--shell); padding: clamp(96px, 12vw, 180px) var(--pad) clamp(64px, 7vw, 100px); display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(48px, 7vw, 120px); }
+  .showing .eyebrow { color: rgba(247,243,236,.6); }
+  .showing h2 { font: 400 clamp(52px, 7vw, 116px)/.92 var(--serif); letter-spacing: -.03em; margin: 20px 0 28px; }
+  .showing h2 em { font-style: italic; color: #A9D4D2; }
+  .showing p { color: rgba(247,243,236,.66); max-width: 44ch; font-weight: 300; }
+  .agent { margin-top: 48px; display: flex; gap: 18px; align-items: center; padding-top: 28px; border-top: 1px solid rgba(247,243,236,.16); }
+  .agent .mono { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: #24343F; font: 400 20px var(--serif); color: #A9D4D2; }
+  .agent b { display: block; font-weight: 500; }
+  .agent span { font-size: 13.5px; color: rgba(247,243,236,.58); }
+  form { display: grid; gap: 18px; align-content: end; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  label { display: grid; gap: 8px; font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: rgba(247,243,236,.55); }
+  input, select { font: 400 17px var(--sans); color: var(--shell); background: transparent; border: 0; border-bottom: 1px solid rgba(247,243,236,.24); padding: 10px 0; outline: none; border-radius: 0; transition: border-color .2s; width: 100%; }
+  select option { color: var(--ink); }
+  input:focus, select:focus { border-color: #A9D4D2; }
+  button { margin-top: 10px; font: 500 15px var(--sans); letter-spacing: .03em; background: var(--shell); color: var(--ink); border: 0; padding: 19px 26px; border-radius: 999px; cursor: pointer; transition: transform .15s ease, background .2s; }
+  button:hover { background: #fff; }
+  button:active { transform: scale(.985); }
+  .fine { font-size: 12px; color: rgba(247,243,236,.45); text-transform: none; letter-spacing: 0; }
+  @media (max-width: 900px) { .showing { grid-template-columns: 1fr; } .row2 { grid-template-columns: 1fr; } }
+
+  footer { background: var(--ink); color: rgba(247,243,236,.45); padding: 28px var(--pad) 40px; display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; font-size: 12px; border-top: 1px solid rgba(247,243,236,.1); }
+  footer a { text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) { .hint i { animation: none; } }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="mark" href="#">Harrow &amp; Lark<small>Coastal Estates</small></a>
+  <ul>
+    <li><a href="#lanai">The Lanai</a></li>
+    <li><a href="#residence">The Residence</a></li>
+    <li><a href="#details">Details</a></li>
+  </ul>
+  <a class="nav-cta" href="#showing">Request a showing</a>
+</header>
+
+<!-- 1 · THE LANAI — the camera walks the terrace to the sea as you scroll -->
+<section class="sv split" id="lanai" data-src="media/lanai.mp4" data-poster="media/lanai.jpg" data-src-mobile="media/lanai-m.mp4" data-poster-mobile="media/lanai-m.jpg" data-length="440">
+  <div class="sv-sticky">
+    <div class="loadbar"></div>
+    <div class="copy">
+      <span class="eyebrow">North Shore · Kauaʻi, Hawaiʻi</span>
+      <div class="stage">
+        <div class="sv-step" data-from="-0.01" data-to="0.19">
+          <h1 class="h-display">Halekai<br><em>ends at the sea.</em></h1>
+          <div class="price"><b>$14,850,000</b><span>5 bed · 6.5 bath · 1.2 acres</span></div>
+          <span class="hint"><i></i>Scroll to walk the lanai</span>
+        </div>
+        <div class="sv-step" data-from="0.23" data-to="0.45">
+          <span class="eyebrow">01 — The Lanai</span>
+          <h2 class="h-step">Shade first.<br><em>Then the sea.</em></h2>
+          <p class="lede">2,100 square feet of ipe decking under linen umbrellas, built for the hour after lunch when no one wants to go inside.</p>
+        </div>
+        <div class="sv-step" data-from="0.49" data-to="0.71">
+          <span class="eyebrow">02 — The Edge</span>
+          <h2 class="h-step">One hundred<br>and twenty feet<br><em>of water.</em></h2>
+          <p class="lede">The infinity pool runs the full length of the lanai and spills toward the Pacific. From the loungers, the two read as one.</p>
+        </div>
+        <div class="sv-step" data-from="0.75" data-to="1.01">
+          <span class="eyebrow">03 — The Horizon</span>
+          <h2 class="h-step">Nothing<br>in front of you<br><em>but blue.</em></h2>
+          <p class="lede">The lot sits on the bluff's highest point. No neighbors in the view line, by covenant, forever.</p>
+        </div>
+      </div>
+      <div class="meta">
+        <nav class="rail" aria-label="Lanai tour progress">
+          <span style="--a:0;--b:.47"><b>01</b>The Lanai</span>
+          <span style="--a:.47;--b:.73"><b>02</b>The Edge</span>
+          <span style="--a:.73;--b:1"><b>03</b>The Horizon</span>
+        </nav>
+        <div class="readout" aria-live="off">
+          <span class="eyebrow">To the water's edge</span>
+          <output id="feet">120<small>ft</small></output>
+        </div>
+      </div>
+    </div>
+    <span class="frame-tag">22.22° N · 159.49° W<br>West-facing lanai</span>
+  </div>
+</section>
+
+<!-- 2 · FACTS -->
+<section class="facts" id="residence">
+  <div class="facts-head">
+    <h2>A house designed around <em>one view</em>, and generous with it.</h2>
+    <div>
+      <p>Every principal room opens onto the lanai through pocketing glass walls. Fold them back and the living room, the kitchen and the primary suite share a single edge with the ocean.</p>
+      <p>Lava stone, ipe and white oak, chosen to weather salt air for decades without asking for attention.</p>
+    </div>
+  </div>
+  <div class="nums">
+    <div class="num"><b>6,240<small>sq ft</small></b><span>Interior living</span></div>
+    <div class="num"><b>2,100<small>sq ft</small></b><span>Covered lanai</span></div>
+    <div class="num"><b>120<small>ft</small></b><span>Infinity edge</span></div>
+    <div class="num"><b>5</b><span>Ensuite bedrooms</span></div>
+    <div class="num"><b>1.2<small>ac</small></b><span>Bluff-top parcel</span></div>
+  </div>
+</section>
+
+<!-- 3 · SKY — time-lapse over the lanai: scroll through an afternoon -->
+<section class="sv sky" data-src="media/sky.mp4" data-poster="media/sky.jpg" data-src-mobile="media/sky-m.mp4" data-poster-mobile="media/sky-m.jpg" data-length="340">
+  <div class="sv-sticky">
+    <div class="sv-step" data-from="0.04" data-to="0.96">
+      <span class="eyebrow">From the primary suite</span>
+      <h2>The weather<br><em>is the view.</em></h2>
+    </div>
+    <div class="clock">
+      <span>Noon</span>
+      <div class="track"></div>
+      <output id="clock">12:00 PM</output>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · THE PATH — second walk, mirrored -->
+<section class="sv split flip" data-src="media/path.mp4" data-poster="media/path.jpg" data-src-mobile="media/path-m.mp4" data-poster-mobile="media/path-m.jpg" data-length="420">
+  <div class="sv-sticky">
+    <div class="copy">
+      <span class="eyebrow">Below the lanai</span>
+      <div class="stage">
+        <div class="sv-step" data-from="-0.01" data-to="0.34">
+          <span class="eyebrow">04 — The Garden</span>
+          <h2 class="h-step">Stone by stone,<br><em>downhill.</em></h2>
+          <p class="lede">A path of hand-set basalt leads from the lanai through native hibiscus and naupaka, planted to need no irrigation.</p>
+        </div>
+        <div class="sv-step" data-from="0.38" data-to="0.66">
+          <span class="eyebrow">05 — The Overlook</span>
+          <h2 class="h-step">A second terrace,<br><em>for mornings.</em></h2>
+          <p class="lede">East light, a table for six, and the first sound of surf. Coffee tastes different here.</p>
+        </div>
+        <div class="sv-step" data-from="0.70" data-to="1.01">
+          <span class="eyebrow">06 — The Reef</span>
+          <h2 class="h-step">The Pacific,<br><em>at the end of the garden.</em></h2>
+          <p class="lede">Private access to a protected reef break. Turtles most afternoons; humpbacks from December to April.</p>
+        </div>
+      </div>
+      <div class="meta">
+        <nav class="rail" aria-label="Garden walk progress">
+          <span style="--a:0;--b:.36"><b>04</b>The Garden</span>
+          <span style="--a:.36;--b:.68"><b>05</b>The Overlook</span>
+          <span style="--a:.68;--b:1"><b>06</b>The Reef</span>
+        </nav>
+      </div>
+    </div>
+    <span class="frame-tag">Garden walk<br>Private reef access</span>
+  </div>
+</section>
+
+<!-- 5 · DETAILS -->
+<section class="details" id="details">
+  <div class="details-head">
+    <h2>The particulars, for the second read.</h2>
+    <p>Full disclosures, survey and inspection reports are available to qualified buyers on request.</p>
+  </div>
+  <div class="cols">
+    <div class="col">
+      <h3>Interior</h3>
+      <ul>
+        <li>Bedrooms <span>5, all ensuite</span></li>
+        <li>Bathrooms <span>6 full, 1 half</span></li>
+        <li>Ceiling height <span>14 ft in great room</span></li>
+        <li>Kitchen <span>Open to lanai</span></li>
+        <li>Year completed <span>2022</span></li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Lanai &amp; grounds</h3>
+      <ul>
+        <li>Covered lanai <span>2,100 sq ft</span></li>
+        <li>Infinity pool <span>120 ft, saltwater</span></li>
+        <li>Morning terrace <span>Seats six</span></li>
+        <li>Landscape <span>Native, no irrigation</span></li>
+        <li>Shore access <span>Private path</span></li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Systems</h3>
+      <ul>
+        <li>Solar <span>38 kW + battery</span></li>
+        <li>Glass walls <span>Impact-rated, pocketing</span></li>
+        <li>Cooling <span>Cross-ventilated + split</span></li>
+        <li>Parking <span>3-car garage</span></li>
+        <li>Zoning <span>Residential, ocean setback</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="stills">
+    <figure><img src="media/still-edge.jpg" alt="Infinity pool edge meeting the ocean horizon under a clear sky" loading="lazy"><figcaption><b>The edge</b><span>Lanai, west</span></figcaption></figure>
+    <figure><img src="media/still-lanai.jpg" alt="Linen umbrellas over wooden loungers beside the pool" loading="lazy"><figcaption><b>The lanai</b><span>2,100 sq ft</span></figcaption></figure>
+    <figure><img src="media/still-terrace.jpg" alt="Garden terrace with a round table overlooking the surf" loading="lazy"><figcaption><b>Morning terrace</b><span>East light</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- 6 · SHOWING -->
+<section class="showing" id="showing">
+  <div>
+    <span class="eyebrow">Private showings</span>
+    <h2>Stand on<br>the lanai <em>yourself.</em></h2>
+    <p>Showings are by appointment for pre-qualified buyers, with inter-island travel arranged from Honolulu. We reply within one business day.</p>
+    <div class="agent">
+      <div class="mono">LK</div>
+      <div><b>Leilani Kahale</b><span>Principal Broker · Harrow &amp; Lark Coastal Estates</span></div>
+    </div>
+  </div>
+  <form onsubmit="event.preventDefault(); this.querySelector('button').textContent = 'Thank you — we will be in touch shortly.';">
+    <div class="row2">
+      <label>Full name<input name="name" autocomplete="name" required></label>
+      <label>Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+    </div>
+    <label>Email<input name="email" type="email" autocomplete="email" required></label>
+    <div class="row2">
+      <label>Preferred month
+        <select name="month" required>
+          <option value="">Select</option><option>January</option><option>February</option><option>March</option><option>April</option><option>Flexible</option>
+        </select>
+      </label>
+      <label>Buying with
+        <select name="with">
+          <option>On my own</option><option>An agent</option><option>A family office</option>
+        </select>
+      </label>
+    </div>
+    <button type="submit">Request a private showing</button>
+    <span class="fine">By requesting a showing you agree to be contacted about this property. We never share your details.</span>
+  </form>
+</section>
+
+<footer>
+  <span>Harrow &amp; Lark Coastal Estates is a fictional brokerage. Concept page: property, pricing and agent are illustrative. Equal Housing Opportunity.</span>
+  <span>Video: Pexels <a href="https://www.pexels.com/video/luxury-villa-with-amazing-view-12109183/" target="_blank" rel="noopener">12109183</a>, <a href="https://www.pexels.com/video/a-time-lapse-video-of-a-luxury-home-with-ocean-view-8974141/" target="_blank" rel="noopener">8974141</a>, <a href="https://www.pexels.com/video/a-view-of-the-beach-from-the-house-20648190/" target="_blank" rel="noopener">20648190</a></span>
+</footer>
+
+<script src="scroll-video.js"></script>
+<script>
+  // distance to the water's edge: 120 ft → 0 ft as the camera walks the lanai
+  const feet = document.getElementById('feet');
+  document.getElementById('lanai').addEventListener('sv:progress', (e) => {
+    feet.firstChild.nodeValue = String(Math.round(120 * (1 - e.detail.progress)));
+  });
+  // an afternoon in one scroll: 12:00 PM → 6:15 PM
+  const clock = document.getElementById('clock');
+  document.querySelector('.sky').addEventListener('sv:progress', (e) => {
+    const mins = 12 * 60 + Math.round(e.detail.progress * 375 / 5) * 5;
+    const h = Math.floor(mins / 60), m = mins % 60;
+    clock.textContent = `${h > 12 ? h - 12 : h}:${String(m).padStart(2, '0')} PM`;
+  });
+</script>
+</body>
+</html>

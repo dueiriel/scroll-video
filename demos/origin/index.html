@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ORIGIN — Everything begins somewhere</title>
+<meta name="description" content="ORIGIN specialty coffee. A scroll-directed film from the bean to the cup, and three coffees worth slowing down for.">
+<meta name="theme-color" content="#171410">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="media/film.jpg" media="(min-width: 761px)">
+<link rel="preload" as="image" href="media/film-m.jpg" media="(max-width: 760px)">
+<link rel="stylesheet" href="scroll-video.css">
+<style>
+  :root {
+    --ivory: #F2EFE7; --espresso: #171410; --brown: #493326; --caramel: #B68A60;
+    --serif: "Newsreader", Georgia, serif; --sans: "Instrument Sans", system-ui, sans-serif;
+    --pad: clamp(20px, 4vw, 64px);
+    --nav-ink: var(--ivory);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { -webkit-text-size-adjust: 100%; background: var(--ivory); }
+  body { background: var(--ivory); color: var(--espresso); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  :focus-visible { outline: 2px solid var(--caramel); outline-offset: 3px; }
+  .skip { position: absolute; left: var(--pad); top: -60px; z-index: 50; background: var(--espresso); color: var(--ivory); padding: 10px 16px; text-decoration: none; }
+  .skip:focus { top: 12px; }
+  .label { font: 500 11px/1.2 var(--sans); letter-spacing: .18em; text-transform: uppercase; }
+
+  /* NAV — ink follows the film (light over image, dark over ivory) */
+  .nav { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: baseline; justify-content: space-between; padding: 26px var(--pad); color: var(--nav-ink); }
+  .brand { font: 400 15px/1 var(--sans); letter-spacing: .42em; text-decoration: none; }
+  .nav ul { display: flex; gap: clamp(18px, 3vw, 44px); list-style: none; padding: 0; font-size: 14px; }
+  .nav ul a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .3s; padding-bottom: 2px; }
+  .nav ul a:hover, .nav ul a:focus-visible { background-size: 100% 1px; }
+  @media (max-width: 760px) { .nav ul { gap: 16px; font-size: 13px; } .nav ul li:first-child { display: none; } .brand { letter-spacing: .3em; } }
+
+  /* FILM — the video is a layout element: one .sv-frame, its geometry driven by scroll */
+  .film { --bg: var(--espresso); }
+  .film .sv-sticky { height: 100vh; height: 100lvh; background: var(--bg); }
+  .sv-frame { position: absolute; inset: 0; overflow: hidden; z-index: 1; clip-path: inset(0 0 0 0); will-change: clip-path; contain: paint; background: #2a211b; }
+  .sv-frame .sv-media { z-index: 0; will-change: transform; transform-origin: 50% 50%; }
+  .sv-frame .fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; display: none; }
+  .film.is-failed .fallback { display: block; }
+  .scrim { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(100deg, rgba(23,20,16,.62) 0%, rgba(23,20,16,.18) 46%, rgba(23,20,16,0) 70%),
+                linear-gradient(to top, rgba(23,20,16,.55), rgba(23,20,16,0) 40%); }
+  .load { position: absolute; left: 0; top: 0; height: 1px; z-index: 3; background: var(--caramel); width: calc(var(--load, 0) * 100%); transition: opacity .6s; }
+  .film.is-loaded .load, .film.is-failed .load { opacity: 0; }
+
+  .ghost { position: absolute; z-index: 0; right: var(--pad); bottom: 5vh; font: 300 clamp(120px, 21vw, 360px)/.8 var(--serif); letter-spacing: -.05em; color: var(--caramel); opacity: 0; pointer-events: none; user-select: none; will-change: transform, opacity; }
+
+  .copy { position: absolute; z-index: 4; will-change: transform, opacity; }
+  .copy .still { display: none; }
+  .copy h1, .copy h2 { font-family: var(--serif); font-weight: 300; letter-spacing: -.025em; }
+  .copy h1 em, .copy h2 em { font-style: italic; }
+  .copy p { max-width: 34ch; }
+  .copy .label { display: block; margin-bottom: 26px; color: var(--brown); }
+  .copy h2 { font-size: clamp(40px, 4.6vw, 76px); line-height: 1.02; color: var(--espresso); }
+  .copy h2 + p { margin-top: 26px; font-size: clamp(15px, 1.1vw, 18px); color: var(--brown); }
+
+  .c1 { left: var(--pad); top: 20vh; color: var(--ivory); }
+  .c1 h1 { font-size: clamp(56px, 8.2vw, 148px); line-height: .94; max-width: 9ch; }
+  .c1 p { margin-top: 30px; font-size: clamp(16px, 1.25vw, 20px); color: rgba(242,239,231,.86); }
+  .c2 { left: var(--pad); top: 50%; translate: 0 -50%; width: 31vw; }
+  .c3 { right: var(--pad); top: 50%; translate: 0 -50%; width: 32vw; }
+  .c4 { left: 50%; bottom: 13vh; translate: -50% 0; text-align: center; color: var(--ivory); width: min(90vw, 760px); }
+  .c4 h2 { color: var(--ivory); font-size: clamp(28px, 2.6vw, 44px); line-height: 1.15; }
+  .c5 { left: var(--pad); top: 50%; translate: 0 -50%; width: 40vw; }
+  .c5 h2 { font-size: clamp(46px, 5.6vw, 96px); }
+  .cta { display: inline-flex; align-items: center; gap: 16px; margin-top: 40px; padding: 18px 28px; background: var(--espresso); color: var(--ivory); text-decoration: none; font: 500 15px var(--sans); transition: background .3s, gap .3s; }
+  .cta:hover, .cta:focus-visible { background: var(--brown); gap: 22px; }
+  .cta i { width: 18px; height: 1px; background: currentColor; position: relative; }
+  .cta i::after { content: ""; position: absolute; right: 0; top: -3px; width: 6px; height: 6px; border-top: 1px solid currentColor; border-right: 1px solid currentColor; transform: rotate(45deg); }
+  .mark { position: absolute; left: 0; width: 1px; height: 1px; }
+
+  @media (max-width: 760px) {
+    .c1 { top: 15vh; right: var(--pad); }
+    .c1 h1 { font-size: clamp(50px, 15vw, 72px); }
+    .c2, .c3, .c5 { left: var(--pad); right: var(--pad); width: auto; translate: none; }
+    .c2 { top: 60vh; }
+    .c3 { top: 11vh; }
+    .c5 { top: 55vh; }
+    .copy .label { margin-bottom: 14px; }
+    .copy h2 { font-size: clamp(32px, 9vw, 44px); }
+    .copy h2 + p { margin-top: 14px; font-size: 15px; }
+    .c5 h2 { font-size: clamp(36px, 10.5vw, 48px); }
+    .cta { margin-top: 22px; }
+    .c4 { bottom: calc(100lvh - 100svh + 12vh); }
+    .ghost { font-size: 22vw; right: auto; left: var(--pad); bottom: auto; top: 33vh; }
+  }
+
+  /* RELEASED FLOW — collection */
+  .collection { padding: clamp(110px, 13vw, 200px) var(--pad) clamp(90px, 10vw, 160px); }
+  .collection header { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; margin-bottom: clamp(56px, 7vw, 110px); }
+  .collection h2 { font: 300 clamp(44px, 5.4vw, 92px)/1 var(--serif); letter-spacing: -.03em; }
+  .collection header p { max-width: 38ch; justify-self: end; color: var(--brown); }
+  .range { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: clamp(20px, 3vw, 48px); list-style: none; padding: 0; align-items: start; }
+  .range li:nth-child(2) { margin-top: 12vw; }
+  .range li:nth-child(3) { margin-top: 5vw; }
+  .range figure { aspect-ratio: 4 / 5; overflow: hidden; background: #e5dfd2; }
+  .range img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+  .range li:hover img { transform: scale(1.03); }
+  .range .row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 22px; padding-bottom: 14px; border-bottom: 1px solid rgba(73,51,38,.25); }
+  .range h3 { font: 300 clamp(26px, 2.2vw, 36px)/1.1 var(--serif); }
+  .range .roast { color: var(--brown); }
+  .range .notes { margin-top: 12px; color: var(--brown); }
+  .add { margin-top: 18px; background: none; border: 0; padding: 0; font: 500 14px var(--sans); color: var(--espresso); cursor: pointer; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+  .demo-note { margin-top: 10px; font-size: 13px; color: var(--brown); min-height: 1.6em; }
+
+  .story { padding: 0 var(--pad) clamp(100px, 12vw, 180px); display: grid; grid-template-columns: 1fr 1.6fr; gap: 40px; }
+  .story p { font: 300 clamp(26px, 2.8vw, 46px)/1.22 var(--serif); letter-spacing: -.015em; max-width: 24ch; }
+
+  footer { background: var(--espresso); color: var(--ivory); padding: clamp(70px, 8vw, 120px) var(--pad) 36px; display: grid; gap: 72px; }
+  .foot-top { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; }
+  .foot-top h2 { font: 300 clamp(32px, 3.4vw, 54px)/1.08 var(--serif); letter-spacing: -.02em; max-width: 16ch; }
+  .news label { display: block; color: rgba(242,239,231,.7); margin-bottom: 14px; }
+  .news .field { display: flex; border-bottom: 1px solid rgba(242,239,231,.45); }
+  .news input { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--ivory); font: 400 17px var(--sans); padding: 14px 0; }
+  .news input::placeholder { color: rgba(242,239,231,.5); }
+  .news input:focus { outline: none; }
+  .news .field:focus-within { border-color: var(--ivory); }
+  .news button { background: none; border: 0; color: var(--ivory); font: 500 15px var(--sans); cursor: pointer; padding: 14px 0 14px 18px; }
+  .news output { display: block; margin-top: 14px; font-size: 14px; color: rgba(242,239,231,.75); min-height: 1.6em; }
+  .foot-nav { display: flex; gap: 32px; list-style: none; padding: 0; flex-wrap: wrap; }
+  .foot-nav a { text-decoration: none; }
+  .legal { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; font-size: 12px; color: rgba(242,239,231,.55); }
+  @media (max-width: 760px) {
+    .collection header, .story, .foot-top { grid-template-columns: 1fr; }
+    .collection header p { justify-self: start; }
+    .range { grid-template-columns: 1fr; gap: 64px; }
+    .range li:nth-child(n) { margin-top: 0; }
+  }
+
+  /* REDUCED MOTION — the same five chapters as static editorial compositions */
+  body:has(.sv-static) { --nav-ink: var(--espresso); }
+  body:has(.sv-static) .nav { background: var(--ivory); }
+  .film.sv-static { height: auto; }
+  .film.sv-static .sv-sticky { position: static; height: auto; overflow: visible; background: var(--ivory); padding: 120px var(--pad) 40px; display: grid; gap: clamp(64px, 9vw, 140px); }
+  .film.sv-static .sv-frame, .film.sv-static .ghost, .film.sv-static .load, .film.sv-static .mark { display: none; }
+  .film.sv-static .copy { position: static; translate: none; transform: none; opacity: 1; visibility: visible; width: auto; text-align: left; color: var(--espresso);
+    display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 72px); align-items: center; }
+  .film.sv-static .copy:nth-of-type(even) .still { order: 2; }
+  .film.sv-static .copy .still { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+  .film.sv-static .c1 h1, .film.sv-static .c4 h2 { color: var(--espresso); }
+  .film.sv-static .c1 p { color: var(--brown); }
+  @media (max-width: 760px) { .film.sv-static .copy { grid-template-columns: 1fr; } .film.sv-static .copy:nth-of-type(even) .still { order: 0; } }
+  @media (prefers-reduced-motion: reduce) { .range img, .cta, .nav ul a { transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#coffee">Skip to the coffee</a>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="ORIGIN, back to top">ORIGIN</a>
+  <nav aria-label="Primary">
+    <ul>
+      <li><a href="#craft">Our Craft</a></li>
+      <li><a href="#coffee">The Coffee</a></li>
+      <li><a href="#story">Our Story</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="top">
+<section class="sv film" aria-label="From bean to cup, a film in five chapters"
+  data-src="media/film.mp4" data-poster="media/film.jpg"
+  data-src-mobile="media/film-m.mp4" data-poster-mobile="media/film-m.jpg"
+  data-length="820" data-smooth="0.2" data-reduced="static"
+  data-timemap="0:0,0.15:0.212,0.35:0.404,0.39:0.47,0.51:0.51,0.55:0.596,0.80:0.79,0.93:1,1:1">
+  <span class="mark" id="craft" style="top: calc((var(--sv-length, 820vh) - 100vh) * 0.45)"></span>
+  <div class="sv-sticky">
+    <div class="sv-frame" id="frame">
+      <img class="fallback" id="fallback" src="media/ch1.jpg" alt="" width="1600" height="900">
+      <div class="scrim" id="scrim"></div>
+    </div>
+    <div class="load" aria-hidden="true"></div>
+    <div class="ghost" id="ghost" aria-hidden="true">CRAFT.</div>
+
+    <article class="copy c1" data-k="c1">
+      <img class="still" src="media/ch1.jpg" alt="Roasted coffee beans falling onto a bed of beans, in soft focus" loading="lazy" width="1600" height="900">
+      <div>
+        <h1>Everything begins <em>somewhere.</em></h1>
+        <p>Exceptional coffee. From the very first moment.</p>
+      </div>
+    </article>
+    <article class="copy c2" data-k="c2">
+      <img class="still" src="media/ch2.jpg" alt="Close-up of dark roasted coffee beans" loading="lazy" width="1600" height="900">
+      <div>
+        <span class="label">01 / The Source</span>
+        <h2>Good coffee starts long before the first sip.</h2>
+        <p>Every detail matters. From the character of the bean to the precision of the roast.</p>
+      </div>
+    </article>
+    <article class="copy c3" data-k="c3">
+      <img class="still" src="media/ch3.jpg" alt="Freshly ground coffee falling into a portafilter" loading="lazy" width="1600" height="900">
+      <div>
+        <span class="label">02 / The Craft</span>
+        <h2>Precision is a form of <em>care.</em></h2>
+        <p>Every small decision shapes the experience in your cup.</p>
+      </div>
+    </article>
+    <article class="copy c4" data-k="c4">
+      <img class="still" src="media/ch4.jpg" alt="Two streams of espresso flowing into a ceramic cup" loading="lazy" width="1600" height="900">
+      <div><h2>Twenty seconds. A thousand little decisions.</h2></div>
+    </article>
+    <article class="copy c5" data-k="c5">
+      <img class="still" src="media/ch5.jpg" alt="A finished coffee in a dark cup on a wooden table, beans scattered around it" loading="lazy" width="1600" height="900">
+      <div>
+        <span class="label">03 / The Ritual</span>
+        <h2>Make the ordinary <em>extraordinary.</em></h2>
+        <p>Coffee worth slowing down for.</p>
+        <a class="cta" href="#coffee">Discover our coffee <i></i></a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="collection" id="coffee" aria-labelledby="coffee-title">
+  <header>
+    <h2 id="coffee-title">Three coffees.<br>One ritual.</h2>
+    <p>Each profile is roasted for a different kind of morning. Choose the one that sounds like yours.</p>
+  </header>
+  <ul class="range">
+    <li>
+      <figure><img src="media/p-original.jpg" alt="A finished cup of coffee on a wooden table" loading="lazy" width="880" height="1100"></figure>
+      <div class="row"><h3>The Original</h3><span class="roast label">Medium</span></div>
+      <p class="notes">Balanced. Smooth. Familiar.</p>
+      <button class="add" type="button" data-name="The Original">Add to bag</button>
+      <p class="demo-note" role="status"></p>
+    </li>
+    <li>
+      <figure><img src="media/p-dark.jpg" alt="Dark roasted coffee beans in close-up" loading="lazy" width="880" height="1100"></figure>
+      <div class="row"><h3>The Dark</h3><span class="roast label">Dark</span></div>
+      <p class="notes">Bold. Deep. Intense.</p>
+      <button class="add" type="button" data-name="The Dark">Add to bag</button>
+      <p class="demo-note" role="status"></p>
+    </li>
+    <li>
+      <figure><img src="media/p-bright.jpg" alt="Lighter roasted coffee beans in warm, soft light" loading="lazy" width="880" height="1100"></figure>
+      <div class="row"><h3>The Bright</h3><span class="roast label">Light</span></div>
+      <p class="notes">Delicate. Vibrant. Expressive.</p>
+      <button class="add" type="button" data-name="The Bright">Add to bag</button>
+      <p class="demo-note" role="status"></p>
+    </li>
+  </ul>
+</section>
+
+<section class="story" id="story" aria-labelledby="story-title">
+  <h2 class="label" id="story-title">Our Story</h2>
+  <p>We started with a simple question: what happens if every step gets the same attention as the last sip? ORIGIN is our answer, one careful decision at a time.</p>
+</section>
+</main>
+
+<footer>
+  <div class="foot-top">
+    <h2>Slow mornings, in your inbox. Once a month.</h2>
+    <form class="news" id="news" novalidate>
+      <label for="email" class="label">Newsletter</label>
+      <div class="field">
+        <input id="email" type="email" name="email" placeholder="Your email" autocomplete="email" required>
+        <button type="submit">Subscribe</button>
+      </div>
+      <output id="news-out" role="status"></output>
+    </form>
+  </div>
+  <ul class="foot-nav label" aria-label="Footer">
+    <li><a href="#craft">Our Craft</a></li>
+    <li><a href="#coffee">The Coffee</a></li>
+    <li><a href="#story">Our Story</a></li>
+    <li><a href="#top">Back to top</a></li>
+  </ul>
+  <div class="legal">
+    <span>ORIGIN is a fictional brand. This page is a design demonstration: nothing can be bought and no data is sent.</span>
+    <span>Film assembled from Pexels footage:
+      <a href="https://www.pexels.com/video/slow-motion-roasted-coffee-beans-falling-30143569/" target="_blank" rel="noopener">30143569</a>,
+      <a href="https://www.pexels.com/video/rich-dark-coffee-beans-close-up-shot-37754236/" target="_blank" rel="noopener">37754236</a>,
+      <a href="https://www.pexels.com/video/close-up-of-espresso-coffee-making-process-28889090/" target="_blank" rel="noopener">28889090</a>,
+      <a href="https://www.pexels.com/video/brewing-coffee-pouring-into-a-cup-4052733/" target="_blank" rel="noopener">4052733</a>,
+      <a href="https://www.pexels.com/video/a-cup-of-coffee-8936498/" target="_blank" rel="noopener">8936498</a></span>
+  </div>
+</footer>
+
+<script src="scroll-video.js"></script>
+<script>
+(() => {
+  /* ------------------------------------------------------------------
+     Choreography. ONE input: s = the engine's smoothed progress (0–1),
+     the same value that sets video time. Every track below is a pure
+     function of s, so video, geometry and type can never drift apart.
+     ------------------------------------------------------------------ */
+  const film = document.querySelector('.film');
+  if (film.classList.contains('sv-static')) return;           // reduced motion: static compositions
+
+  // frame keyframes: x,y,w,h in fractions of the viewport; tx,ty = video offset (focal point), sc = zoom
+  const DESK = [
+    { s: 0.00, x: 0,    y: 0,    w: 1,    h: 1,    tx: 0,    ty: 0, sc: 1 },
+    { s: 0.10, x: 0,    y: 0,    w: 1,    h: 1,    tx: 0,    ty: 0, sc: 1 },     // 01 full-bleed
+    { s: 0.25, x: 0.42, y: 0.12, w: 0.54, h: 0.76, tx: 0.19, ty: 0, sc: 1.04 },  // 02 contracts right
+    { s: 0.33, x: 0.42, y: 0.12, w: 0.54, h: 0.76, tx: 0.19, ty: 0, sc: 1.04 },
+    { s: 0.41, x: 0.04, y: 0.12, w: 0.50, h: 0.76, tx: -0.21, ty: 0, sc: 1.04 }, // 03 moves left
+    { s: 0.53, x: 0.04, y: 0.12, w: 0.50, h: 0.76, tx: -0.21, ty: 0, sc: 1.04 },
+    { s: 0.63, x: 0.01, y: 0.02, w: 0.98, h: 0.96, tx: 0,    ty: 0, sc: 1.06 },  // 04 expands
+    { s: 0.68, x: 0,    y: 0,    w: 1,    h: 1,    tx: 0,    ty: 0, sc: 1.1 },   //    entering the image
+    { s: 0.80, x: 0,    y: 0,    w: 1,    h: 1,    tx: 0,    ty: 0, sc: 1.12 },
+    { s: 0.91, x: 0.52, y: 0.10, w: 0.40, h: 0.80, tx: 0.25, ty: 0.02, sc: 1.12 }, // 05 product, right
+    { s: 1.00, x: 0.52, y: 0.10, w: 0.40, h: 0.80, tx: 0.25, ty: 0.02, sc: 1.12 },
+  ];
+  const MOB = [   // vertical stacks: media above / below the type, chapter-specific focal points
+    { s: 0.00, x: 0,    y: 0,    w: 1,    h: 1,    tx: 0,    ty: 0,     sc: 1 },
+    { s: 0.10, x: 0,    y: 0,    w: 1,    h: 1,    tx: 0,    ty: 0,     sc: 1 },
+    { s: 0.25, x: 0.05, y: 0.09, w: 0.90, h: 0.46, tx: 0,    ty: -0.18, sc: 1.04 },
+    { s: 0.33, x: 0.05, y: 0.09, w: 0.90, h: 0.46, tx: 0,    ty: -0.18, sc: 1.04 },
+    { s: 0.41, x: 0.05, y: 0.45, w: 0.90, h: 0.46, tx: 0,    ty: 0.18,  sc: 1.04 },
+    { s: 0.53, x: 0.05, y: 0.45, w: 0.90, h: 0.46, tx: 0,    ty: 0.18,  sc: 1.04 },
+    { s: 0.63, x: 0.01, y: 0.02, w: 0.98, h: 0.96, tx: 0,    ty: 0,     sc: 1.06 },
+    { s: 0.68, x: 0,    y: 0,    w: 1,    h: 1,    tx: 0,    ty: 0,     sc: 1.1 },
+    { s: 0.80, x: 0,    y: 0,    w: 1,    h: 1,    tx: 0,    ty: 0,     sc: 1.12 },
+    { s: 0.91, x: 0.12, y: 0.09, w: 0.76, h: 0.42, tx: 0.04, ty: -0.2,  sc: 1.12 },
+    { s: 1.00, x: 0.12, y: 0.09, w: 0.76, h: 0.42, tx: 0.04, ty: -0.2,  sc: 1.12 },
+  ];
+  // scalar tracks: [s, value]
+  const T = {
+    c1:    [[0, 1], [0.06, 1], [0.12, 0]],
+    c2:    [[0.17, 0], [0.23, 1], [0.31, 1], [0.35, 0]],
+    c3:    [[0.39, 0], [0.44, 1], [0.51, 1], [0.55, 0]],
+    c4:    [[0.60, 0], [0.64, 1], [0.69, 1], [0.73, 0]],  // gone before the extraction's last moment
+    c5:    [[0.86, 0], [0.93, 1], [1, 1]],
+    ghost: [[0.37, 0], [0.44, 1], [0.52, 1], [0.57, 0]],
+    bg:    [[0, 0], [0.12, 0], [0.21, 1]],                  // espresso → ivory
+    scrim: [[0, 1], [0.12, 1], [0.2, 0], [0.58, 0], [0.64, 1], [0.80, 1], [0.87, 0]],
+    nav:   [[0, 0], [0.15, 0], [0.2, 1], [0.59, 1], [0.64, 0], [0.84, 0], [0.89, 1]], // 0 light ink, 1 dark ink
+  };
+  const STILLS = [[0.15, 'ch1'], [0.35, 'ch2'], [0.55, 'ch3'], [0.80, 'ch4'], [2, 'ch5']];
+
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const track = (pts, s) => {
+    if (s <= pts[0][0]) return pts[0][1];
+    for (let i = 1; i < pts.length; i++) if (s <= pts[i][0]) {
+      const t = (s - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]);
+      return lerp(pts[i - 1][1], pts[i][1], ease(t));
+    }
+    return pts[pts.length - 1][1];
+  };
+  const frameAt = (K, s) => {
+    let i = 1; while (i < K.length - 1 && s > K[i].s) i++;
+    const a = K[i - 1], b = K[i], t = ease(Math.min(1, Math.max(0, (s - a.s) / (b.s - a.s || 1))));
+    const o = {}; for (const k of ['x', 'y', 'w', 'h', 'tx', 'ty', 'sc']) o[k] = lerp(a[k], b[k], t); return o;
+  };
+  const mix = (c1, c2, t) => '#' + [0, 2, 4].map((i) => Math.round(lerp(parseInt(c1.substr(i, 2), 16), parseInt(c2.substr(i, 2), 16), t)).toString(16).padStart(2, '0')).join('');
+
+  const frame = document.getElementById('frame'), scrim = document.getElementById('scrim'), ghost = document.getElementById('ghost');
+  const fallback = document.getElementById('fallback'), root = document.documentElement;
+  const copies = [...film.querySelectorAll('.copy')].map((el) => ({ el, k: el.dataset.k, pts: T[el.dataset.k] }));
+  const mq = matchMedia('(max-width: 760px)');
+  let video = null, last = -1, still = 'ch1';
+
+  function render(s) {
+    const f = frameAt(mq.matches ? MOB : DESK, s);
+    const pc = (v) => (v * 100).toFixed(3) + '%';
+    frame.style.clipPath = `inset(${pc(f.y)} ${pc(1 - f.x - f.w)} ${pc(1 - f.y - f.h)} ${pc(f.x)})`;
+    video = video || frame.querySelector('.sv-media');
+    const media = `translate3d(${pc(f.tx)}, ${pc(f.ty)}, 0) scale(${f.sc.toFixed(4)})`;
+    if (video) video.style.transform = media;
+    fallback.style.transform = media;
+    scrim.style.opacity = track(T.scrim, s).toFixed(3);
+
+    for (const c of copies) {
+      const o = track(c.pts, s);
+      const peak = c.pts.find((p) => p[1] === 1)[0];
+      const y = (1 - o) * (s < peak ? 28 : -18);
+      c.el.style.opacity = o.toFixed(3);
+      c.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+      c.el.style.visibility = o < 0.01 ? 'hidden' : 'visible';   // hidden copy leaves the tab order
+    }
+    const g = track(T.ghost, s);
+    ghost.style.opacity = (g * 0.5).toFixed(3);
+    ghost.style.transform = `translate3d(${lerp(3, -1, Math.min(1, Math.max(0, (s - 0.36) / 0.22))).toFixed(2)}vw, 0, 0)`;
+
+    film.style.setProperty('--bg', mix('171410', 'F2EFE7', track(T.bg, s)));
+    const ink = mix('F2EFE7', '171410', track(T.nav, s));
+    root.style.setProperty('--nav-ink', ink);
+    document.querySelector('meta[name=theme-color]').content = s < 0.18 || (s > 0.62 && s < 0.86) ? '#171410' : '#F2EFE7';
+
+    if (film.classList.contains('is-failed')) {                  // video failed: chapter stills take its place
+      const next = STILLS.find(([b]) => s < b)[1];
+      if (next !== still) { still = next; fallback.src = 'media/' + still + '.jpg'; }
+    }
+  }
+
+  film.addEventListener('sv:progress', (e) => { const s = e.detail.smooth; if (s !== last) { last = s; render(s); } });
+  film.addEventListener('sv:error', () => { still = ''; render(last < 0 ? 0 : last); });
+  mq.addEventListener('change', () => render(Math.max(0, last)));
+
+  // past the film the page is ivory; the nav must stay legible after the pinned section releases
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) root.style.setProperty('--nav-ink', '#171410'); }).observe(film);
+
+  // front-end demonstrations only: nothing is purchased or submitted
+  document.querySelectorAll('.add').forEach((b) => b.addEventListener('click', () => {
+    b.nextElementSibling.textContent = `Demo store: ${b.dataset.name} was not added to a real bag and nothing was charged.`;
+  }));
+  document.getElementById('news').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = e.target.email, out = document.getElementById('news-out');
+    out.textContent = input.checkValidity() ? 'Demo only: your address was not sent or stored anywhere.' : 'Please enter a valid email address.';
+  });
+})();
+</script>
+</body>
+</html>

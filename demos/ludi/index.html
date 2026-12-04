@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LUDI Logistics — Moving the world forward</title>
+<meta name="description" content="Distribution, warehousing and freight, run as one network. Scroll through the LUDI infrastructure, from the distribution center to the port.">
+<meta name="theme-color" content="#0B0D0F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="media/film.jpg">
+<link rel="stylesheet" href="scroll-video.css">
+<style>
+  :root {
+    --graphite: #0B0D0F; --steel: #9AA2A8; --mist: #C9CED1; --paper: #EDEEEA; --blue: #4C8DFF;
+    --sans: "Geist", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+    --pad: clamp(20px, 4.2vw, 72px);
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { -webkit-text-size-adjust: 100%; background: var(--graphite); }
+  body { background: var(--graphite); color: var(--paper); font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  .mono { font: 500 11px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+
+  /* NAV — transparent, monochrome */
+  .nav { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 22px var(--pad); }
+  .word { font: 500 17px/1 var(--sans); letter-spacing: .34em; }
+  .word span { color: var(--steel); font-weight: 300; letter-spacing: .14em; margin-left: .5em; font-size: 12px; }
+  .nav nav { display: flex; gap: 34px; align-items: center; font-size: 13px; color: var(--mist); }
+  .nav nav a { transition: color .25s; }
+  .nav nav a:hover { color: #fff; }
+  .nav .talk { color: #fff; display: inline-flex; gap: 10px; align-items: center; }
+  .nav .talk::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 4px rgba(76,141,255,.18); }
+  @media (max-width: 760px) { .nav nav a:not(.talk) { display: none; } }
+
+  /* FILM */
+  .film .sv-sticky { background: #15191c; }
+  /* one quiet vignette for legibility; each chapter adds its own directional shade */
+  .film .sv-sticky::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(11,13,15,.55) 0%, rgba(11,13,15,0) 18%, rgba(11,13,15,0) 72%, rgba(11,13,15,.7) 100%); }
+  .shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .9s var(--ease); }
+  .shade.left  { background: linear-gradient(to right, rgba(11,13,15,.62), rgba(11,13,15,0) 58%); }
+  .shade.right { background: linear-gradient(to left, rgba(11,13,15,.66), rgba(11,13,15,0) 58%); }
+  .shade.low   { background: linear-gradient(to top, rgba(11,13,15,.72), rgba(11,13,15,0) 60%); }
+  .shade.full  { background: rgba(11,13,15,.5); }
+
+  .sv-step { position: absolute; transform: translateY(14px); transition: opacity .7s var(--ease), transform .9s var(--ease); }
+  .sv-step.is-active { transform: none; }
+  .ch { display: block; color: var(--steel); margin-bottom: 22px; }
+  .ch b { color: #fff; font-weight: 500; margin-right: 12px; }
+  .h { font: 200 clamp(48px, 7.4vw, 132px)/.94 var(--sans); letter-spacing: -.045em; }
+  .h strong { font-weight: 400; }
+  .sub { margin-top: 26px; max-width: 34ch; font: 300 clamp(15px, 1.15vw, 18px)/1.6 var(--sans); color: var(--mist); }
+
+  /* each headline lives where its shot leaves room */
+  .s1 { left: var(--pad); top: 50%; transform: translateY(calc(-50% + 14px)); }
+  .s1.is-active { transform: translateY(-50%); }
+  .s2 { right: var(--pad); top: 50%; transform: translateY(calc(-50% + 14px)); text-align: right; }
+  .s2.is-active { transform: translateY(-50%); }
+  .s2 .sub { margin-left: auto; }
+  .s3 { left: 50%; top: 50%; transform: translate(-50%, calc(-50% + 14px)); text-align: center; width: min(92vw, 1100px); }
+  .s3.is-active { transform: translate(-50%, -50%); }
+  .s3 .sub { margin-inline: auto; }
+  .s4 { left: var(--pad); bottom: 17vh; }
+  .s5 { left: 50%; top: 46%; transform: translate(-50%, calc(-50% + 14px)); text-align: center; width: min(92vw, 1200px); }
+  .s5.is-active { transform: translate(-50%, -50%); }
+
+  /* final frame: the conversion lives inside the film */
+  .cta { margin-top: 44px; display: grid; justify-items: center; gap: 20px; }
+  .cta p { font: 300 clamp(18px, 1.6vw, 24px)/1.3 var(--sans); letter-spacing: -.01em; color: #fff; }
+  .join { display: flex; width: min(520px, 88vw); border-bottom: 1px solid rgba(237,238,234,.5); transition: border-color .3s; }
+  .join:focus-within { border-color: #fff; }
+  .join input { flex: 1; min-width: 0; font: 300 17px var(--sans); color: #fff; background: transparent; border: 0; outline: none; padding: 14px 0; }
+  .join input::placeholder { color: rgba(237,238,234,.55); }
+  .join button { font: 500 14px var(--sans); color: #fff; background: none; border: 0; cursor: pointer; padding: 14px 0 14px 20px; display: inline-flex; align-items: center; gap: 10px; }
+  .join button i { display: inline-block; width: 22px; height: 1px; background: currentColor; position: relative; transition: width .3s var(--ease); }
+  .join button i::after { content: ""; position: absolute; right: 0; top: -3px; width: 7px; height: 7px; border-top: 1px solid currentColor; border-right: 1px solid currentColor; transform: rotate(45deg); }
+  .join button:hover i { width: 32px; }
+  .sent { font: 300 15px var(--sans); color: var(--mist); }
+
+  /* chapter index — right edge, quiet */
+  .index { position: absolute; right: var(--pad); top: 50%; transform: translateY(-50%); display: grid; gap: 16px; z-index: 2; list-style: none; padding: 0; }
+  .index li { display: flex; align-items: center; justify-content: flex-end; gap: 14px; color: rgba(237,238,234,.42); transition: color .5s; }
+  .index li::after { content: ""; width: 18px; height: 1px; background: currentColor; transition: width .5s var(--ease); }
+  .index li span { opacity: 0; transform: translateX(6px); transition: opacity .5s, transform .5s var(--ease); }
+  .index li.on { color: #fff; }
+  .index li.on::after { width: 36px; }
+  .index li.on span { opacity: 1; transform: none; }
+  .film.ch2 .index { opacity: 0; pointer-events: none; } /* stage 02 headline sits on the right */
+  .index { transition: opacity .5s; }
+
+  /* bottom line: progress + timecode */
+  .base { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(26px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 22px; z-index: 2; color: var(--steel); }
+  .base .line { flex: 1; height: 1px; background: rgba(237,238,234,.18); position: relative; overflow: hidden; }
+  .base .line::after { content: ""; position: absolute; inset: 0; background: var(--paper); transform-origin: left; transform: scaleX(var(--p, 0)); }
+  .base output { font-variant-numeric: tabular-nums; color: var(--paper); }
+  .load { position: absolute; top: 0; left: 0; height: 1px; z-index: 3; background: var(--blue); width: calc(var(--load, 0) * 100%); transition: width .2s, opacity .8s; }
+  .sv.is-loaded .load { opacity: 0; }
+
+  @media (max-width: 760px) {
+    .index { display: none; }
+    .s1, .s2, .s4 { left: var(--pad); right: var(--pad); top: auto; bottom: 15vh; text-align: left; transform: translateY(14px); max-width: none; }
+    .s1.is-active, .s2.is-active, .s4.is-active { transform: none; }
+    .s2 .sub { margin-left: 0; }
+    .shade.left, .shade.right { background: linear-gradient(to top, rgba(11,13,15,.78), rgba(11,13,15,0) 62%); }
+    .h { font-size: clamp(44px, 13vw, 64px); }
+  }
+
+  /* FOOTER — one editorial line, no cards */
+  footer { padding: clamp(72px, 9vw, 130px) var(--pad) 36px; display: grid; gap: 64px; }
+  .offices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  .offices div { display: grid; gap: 8px; }
+  .offices b { font: 300 clamp(22px, 2vw, 30px)/1.1 var(--sans); letter-spacing: -.02em; }
+  .offices span { color: var(--steel); font-size: 14px; }
+  .legal { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; color: rgba(154,162,168,.7); font-size: 12px; }
+  .legal a { text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 760px) { .offices { grid-template-columns: 1fr 1fr; } }
+
+  @media (prefers-reduced-motion: reduce) { .sv-step, .shade, .index li, .index li::after { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="word" href="#">LUDI<span>Logistics</span></a>
+  <nav>
+    <a href="#film">Network</a>
+    <a href="#film">Infrastructure</a>
+    <a href="#offices">Offices</a>
+    <a class="talk" href="#connect">Talk to us</a>
+  </nav>
+</header>
+
+<main>
+<section class="sv film" id="film" data-src="media/film.mp4" data-poster="media/film.jpg" data-src-mobile="media/film-m.mp4" data-poster-mobile="media/film-m.jpg" data-length="720">
+  <div class="sv-sticky">
+    <div class="load"></div>
+    <div class="shade left"  data-for="1"></div>
+    <div class="shade right" data-for="2"></div>
+    <div class="shade full"  data-for="3"></div>
+    <div class="shade low"   data-for="4"></div>
+    <div class="shade full"  data-for="5"></div>
+
+    <div class="sv-step s1" data-ch="1" data-from="-0.01" data-to="0.19">
+      <span class="ch mono"><b>01</b>The Infrastructure</span>
+      <h1 class="h">Moving the world<br><strong>forward.</strong></h1>
+      <p class="sub">Distribution, warehousing and freight across 41 countries, run as a single network.</p>
+    </div>
+    <div class="sv-step s2" data-ch="2" data-from="0.235" data-to="0.385">
+      <span class="ch mono"><b>02</b>The Intelligence</span>
+      <h2 class="h">Intelligence in<br><strong>every movement.</strong></h2>
+      <p class="sub">Every parcel scanned, routed and balanced in real time. 1.8 million a day, without a queue.</p>
+    </div>
+    <div class="sv-step s3" data-ch="3" data-from="0.425" data-to="0.575">
+      <span class="ch mono"><b>03</b>The Connection</span>
+      <h2 class="h">From complexity<br>to <strong>clarity.</strong></h2>
+      <p class="sub">One booking, one tracking line, one invoice. However many hands the freight passes through.</p>
+    </div>
+    <div class="sv-step s4" data-ch="4" data-from="0.615" data-to="0.77">
+      <span class="ch mono"><b>04</b>The Movement</span>
+      <h2 class="h">Every mile.<br><strong>Every possibility.</strong></h2>
+      <p class="sub">Twelve thousand lanes priced and covered, coast to coast, at any hour.</p>
+    </div>
+    <div class="sv-step s5" data-ch="5" data-from="0.81" data-to="1.01" id="connect">
+      <span class="ch mono"><b>05</b>The Destination</span>
+      <h2 class="h">The future moves<br>with <strong>LUDI.</strong></h2>
+      <div class="cta">
+        <p>Build your next connection.</p>
+        <form class="join" onsubmit="event.preventDefault(); this.outerHTML = '<p class=&quot;sent&quot;>Thank you. A LUDI specialist will reply within one business day.</p>';">
+          <input type="email" name="email" placeholder="Your work email" autocomplete="email" required aria-label="Work email">
+          <button type="submit">Start a conversation <i></i></button>
+        </form>
+      </div>
+    </div>
+
+    <ol class="index mono" aria-label="Chapters">
+      <li data-ch="1"><span>Infrastructure</span></li>
+      <li data-ch="2"><span>Intelligence</span></li>
+      <li data-ch="3"><span>Connection</span></li>
+      <li data-ch="4"><span>Movement</span></li>
+      <li data-ch="5"><span>Destination</span></li>
+    </ol>
+
+    <div class="base mono">
+      <span>LUDI / Network film</span>
+      <div class="line"></div>
+      <output id="tc">00:00</output>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer id="offices">
+  <div class="offices">
+    <div><b>Rotterdam</b><span>Europe operations</span></div>
+    <div><b>Savannah</b><span>Americas operations</span></div>
+    <div><b>Singapore</b><span>Asia-Pacific operations</span></div>
+    <div><b>Dubai</b><span>Middle East &amp; Africa</span></div>
+  </div>
+  <div class="legal">
+    <span>© LUDI Logistics. Concept page: figures and offices are illustrative.</span>
+    <span>Film assembled from Pexels footage:
+      <a href="https://www.pexels.com/video/warehouse-18380170/" target="_blank" rel="noopener">18380170</a>,
+      <a href="https://www.pexels.com/video/packages-moving-on-a-conveyor-belt-4156510/" target="_blank" rel="noopener">4156510</a>,
+      <a href="https://www.pexels.com/video/aerial-view-of-a-truck-in-a-warehouse-20654636/" target="_blank" rel="noopener">20654636</a>,
+      <a href="https://www.pexels.com/video/drone-footage-of-a-a-highway-8457857/" target="_blank" rel="noopener">8457857</a>,
+      <a href="https://www.pexels.com/video/bustling-aerial-view-of-cargo-container-port-29928090/" target="_blank" rel="noopener">29928090</a></span>
+  </div>
+</footer>
+
+<script src="scroll-video.js"></script>
+<script>
+  // chapter state drives the directional shade + the index; timecode follows the film
+  const film = document.getElementById('film');
+  const steps = [...film.querySelectorAll('.sv-step')];
+  const shades = [...film.querySelectorAll('.shade')];
+  const items = [...film.querySelectorAll('.index li')];
+  const tc = document.getElementById('tc');
+  const bounds = [0.212, 0.404, 0.596, 0.788]; // chapter edges from make-film.sh
+  let last = 0;
+  film.addEventListener('sv:progress', (e) => {
+    const { progress, time } = e.detail;
+    const s = Math.max(0, time);
+    tc.textContent = '00:' + String(Math.floor(s)).padStart(2, '0') + ':' + String(Math.floor((s % 1) * 30)).padStart(2, '0');
+    const ch = 1 + bounds.filter((b) => progress >= b).length;
+    if (ch === last) return;
+    last = ch;
+    film.className = film.className.replace(/\bch\d\b/g, '').trim() + ' ch' + ch;
+    shades.forEach((el) => (el.style.opacity = el.dataset.for == ch ? 1 : 0));
+    items.forEach((el) => el.classList.toggle('on', el.dataset.ch == ch));
+  });
+</script>
+</body>
+</html>
